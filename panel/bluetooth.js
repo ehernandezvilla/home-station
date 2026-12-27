@@ -50,8 +50,18 @@ function bluetoothView(kind='all',onclose){
    list('Bluetooth disponible en la Raspberry.')
   }
  }
+ // Con la lista a la vista, sigue los cambios de conexión.
+ async function follow(token){
+  while(live&&token===version){
+   await pause(4000)
+   if(token!==version||document.hidden)continue
+   const data=await ask('list').catch(()=>null)
+   if(token!==version)return
+   if(data?.devices&&JSON.stringify(data.devices)!==JSON.stringify(devices)){devices=data.devices;return list()}
+  }
+ }
  function list(text){
-  reset(pad?'Mandos':'Bluetooth')
+  follow(reset(pad?'Mandos':'Bluetooth'))
   const count=Math.max(1,Math.ceil(devices.length/6))
   page=Math.min(page,count-1)
   for(const d of devices.slice(page*6,page*6+6)){

@@ -66,6 +66,11 @@ export async function bluetooth(action,id,kind){
    if(pad||other)await bt('trust',id)
    if(!(await bt('info',id)).includes('Connected: yes'))await bt('--timeout','15','connect',id)
    if(!pad&&!other)await route(id)
+   // Algunos mandos se conectan y se caen al instante.
+   else{
+    await delay(4000)
+    if(!(await bt('info',id)).includes('Connected: yes'))return {devices:await speakers(),message:(pad?'El mando':'El dispositivo')+' se vinculó, pero se desconectó. Apágalo y enciéndelo de nuevo.'}
+   }
   }
   return {devices:await speakers(),message:other?action==='connect'?'Dispositivo conectado.':'Dispositivo desconectado.':pad?action==='connect'?'Mando conectado.':'Mando desconectado.':action==='connect'?'Salida de la Pi seleccionada.':'Parlante desconectado.'}
  }catch(e){
