@@ -2,9 +2,9 @@
 const stationName=/Linux/.test(navigator.platform)?'Esta Raspberry':'Este equipo'
 let withoutSpeaker=false
 // Only blocks when a paired speaker exists but is offline.
-async function speakerMissing(action,value){
- const starts=['play','next','previous','track','playlist','position'].includes(action)&&state.device?.id===stationDevice
- if(!stationDevice||!(starts||(action==='transfer'&&value===stationDevice)))return false
+async function speakerMissing(action,value,device){
+ const starts=['play','next','previous','track','playlist','position'].includes(action)&&(device||state.device?.id)===stationDevice
+ if(!stationDevice||!(starts||(['transfer','start'].includes(action)&&value===stationDevice)))return false
  try{
   const r=await fetch('/bluetooth/list',{method:'POST',signal:AbortSignal.timeout(4000)})
   if(!r.ok)return false
@@ -18,9 +18,15 @@ function askSpeaker(resume){
  devicesMenu()
  bluetoothMenu(q('dialog'),resume)
 }
-async function stationAudio(dialog){
+// Runs the pending action here when Spotify has no active output.
+function startHere(run){
+ q('dialog').close()
+ devicesMenu()
+ stationAudio(q('dialog'),run)
+}
+async function stationAudio(dialog,run=id=>command('transfer',id)){
  const list=dialog.querySelector('.outputs-list')
- list.textContent='Preparando Spotify en esta Raspberry…'
+ list.textContent='Preparando Spotify en '+stationName.toLowerCase()+'…'
  async function token(){
   const r=await fetch('/audio-token',{method:'POST'})
   if(r.status===403)throw Error('scope')
@@ -33,7 +39,7 @@ async function stationAudio(dialog){
   stationDevice=null
  }
  try{
-  if(stationDevice){dialog.close();return command('transfer',stationDevice)}
+  if(stationDevice){dialog.close();return run(stationDevice)}
   await token()
   if(!window.Spotify)await new Promise((resolve,reject)=>{
    window.onSpotifyWebPlaybackSDKReady=resolve
@@ -56,7 +62,7 @@ async function stationAudio(dialog){
    if(stationPlayer!==player)return
    clearTimeout(grace);clearTimeout(limit)
    stationDevice=device_id
-   if(dialog.open&&list.isConnected){dialog.close();command('transfer',device_id)}
+   if(dialog.open&&list.isConnected){dialog.close();run(device_id)}
   })
   player.addListener('not_ready',()=>{stationDevice=null})
   const failures={initialization_error:'Chromium no pudo iniciar el audio de Spotify.',authentication_error:'Spotify no aceptó la sesión. Vuelve a autorizar desde Cuenta Spotify.',account_error:'Spotify no pudo confirmar tu cuenta Premium. Vuelve a intentarlo.'}

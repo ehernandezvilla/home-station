@@ -1,5 +1,7 @@
 ﻿export const scopes='streaming user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-library-read user-library-modify'
-export function endpoint(action,value,method){
+export function endpoint(action,value,method,device){
+ if(device&&!/^[\w-]{1,128}$/.test(device))return
+ const play='player/play'+(device?'?device_id='+device:'')
  const v=encodeURIComponent(value||'')
  if(method==='GET'){
  if(action==='player'||action==='player/devices')return [action]
@@ -21,12 +23,13 @@ export function endpoint(action,value,method){
  if(['play','pause'].includes(action))return ['player/'+action,'PUT']
  if(action==='volume'&&/^\d{1,3}$/.test(value)&&+value<=100)return ['player/volume?volume_percent='+v,'PUT']
  if(action==='seek'&&/^\d{1,9}$/.test(value))return ['player/seek?position_ms='+v,'PUT']
- if(action==='track'&&/^spotify:track:[a-zA-Z0-9]+$/.test(value))return ['player/play','PUT',{uris:[value]}]
+ if(action==='track'&&/^spotify:track:[a-zA-Z0-9]+$/.test(value))return [play,'PUT',{uris:[value]}]
  if(action==='position'&&/^[a-zA-Z0-9]+:\d{1,6}$/.test(value)){
   const [id,index]=value.split(':')
-  return ['player/play','PUT',{context_uri:'spotify:playlist:'+id,offset:{position:Number(index)}}]
+  return [play,'PUT',{context_uri:'spotify:playlist:'+id,offset:{position:Number(index)}}]
  }
- if(action==='playlist'&&/^spotify:playlist:\w+$/.test(value))return ['player/play','PUT',{context_uri:value}]
+ if(action==='playlist'&&/^spotify:playlist:\w+$/.test(value))return [play,'PUT',{context_uri:value}]
+ if(action==='start'&&value&&value.length<256)return ['player','PUT',{device_ids:[value],play:true}]
  if(action==='transfer'&&value&&value.length<256)return ['player','PUT',{device_ids:[value]}]
  if(['save','remove'].includes(action)&&/^spotify:track:\w+$/.test(value))return ['library?uris='+v,action==='save'?'PUT':'DELETE']
 }

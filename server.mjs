@@ -64,7 +64,7 @@ createServer(async(req,res)=>{
  }
  if(path.startsWith('/api/')){
  if(req.method==='POST'&&req.headers.origin!==origin)return send(403)
- const route=endpoint(path.slice(5),p.get('v'),req.method)
+ const route=endpoint(path.slice(5),p.get('v'),req.method,p.get('d'))
  if(!route)return send(400)
  if(!s?.refresh||s.until<=Date.now())return send(401)
  if(s.retry>Date.now())return send(429,JSON.stringify({retry:s.retry}))

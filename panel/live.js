@@ -8,13 +8,13 @@ function notice(message){
  clearTimeout(el.timer)
  el.timer=setTimeout(()=>el.remove(),5000)
 }
-async function api(action,value='',method='GET'){
+async function api(action,value='',method='GET',device=''){
  if(Date.now()<waitUntil)throw Error('Pausa temporal de Spotify')
- const r=await fetch('/api/'+action+'?v='+encodeURIComponent(value),{method})
+ const r=await fetch('/api/'+action+'?v='+encodeURIComponent(value)+(device?'&d='+encodeURIComponent(device):''),{method})
  if(r.status===401){location.replace('/spotify');throw Error('Vuelve a conectar Spotify')}
  if(r.status===429)waitUntil=(await r.json()).retry||Date.now()+30000
  if(!r.ok&&action==='items'&&[403,404].includes(r.status))throw Error('Spotify no permite consultar esta lista o ya no está disponible.')
- if(!r.ok)throw Object.assign(Error(({403:'Spotify no permite esta acción en este dispositivo',404:'Inicia Spotify en tu dispositivo',429:'Límite de Spotify. Reintentando en breve'})[r.status]||'No se pudo confirmar '+action+' (HTTP '+r.status+')'),{status:r.status})
+ if(!r.ok)throw Object.assign(Error(({403:'Spotify no permite esta acción en este dispositivo',404:'Esa salida ya no está disponible. Elige otra o toca reproducir',429:'Límite de Spotify. Reintentando en breve'})[r.status]||'No se pudo confirmar '+action+' (HTTP '+r.status+')'),{status:r.status})
  return r.json()
 }
 function observed(action,value,before,after){
@@ -25,20 +25,25 @@ function observed(action,value,before,after){
   case 'pause':return after.is_playing===false
   case 'next':case 'previous':return !!after.item?.uri&&!!before.item?.uri&&before.item.uri!==after.item.uri
   case 'volume':return after.device?.volume_percent===Number(value)
-  case 'transfer':return after.device?.id===value
+  case 'transfer':case 'start':return after.device?.id===value
   case 'track':return after.item?.uri===value
   case 'playlist':return after.context?.uri===value
   case 'seek':return Number.isFinite(position)&&Math.abs(position-Number(value))<2500
   default:return false
  }
 }
-async function command(action,value){
+async function command(action,value,device){
  if(pending)return
+ if(!device&&updated&&!state.device&&['play','track','playlist','position'].includes(action)){
+  return startHere(id=>action==='play'?command('start',id):command(action,value,id))
+ }
  pending=true
- if(await speakerMissing(action,value)){pending=false;return askSpeaker(()=>command(action,value))}
+ if(await speakerMissing(action,value,device)){pending=false;return askSpeaker(()=>command(action,value,device))}
  const before=state
  try{
-  await api(action,value,'POST')
+  await api(action,value,'POST',device)
+  // Spotify can take a moment to report a new output.
+  if(device||action==='start')setTimeout(sync,1800)
   if(action==='save')likes.add(value)
   if(action==='remove')likes.delete(value)
   await new Promise(resolve=>setTimeout(resolve,450))
@@ -73,22 +78,24 @@ function tickLive(){
 function display(){
  updateShuffle()
  const {item,device:output}=state
- const artist=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||'Abre Spotify en tu dispositivo'
+ const artist=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||(!updated?'Un momento…':output?'Abre Playlists o Buscar':'Toca reproducir para escuchar aquí')
  playing=!!state.is_playing
  volume=output?.volume_percent??0
- const title=item?.name||'En espera'
+ const title=item?.name||(!updated?'Conectando':output?'Elige una canción':'Todo listo')
  q('h1').textContent=title
  q('main section '+(theme==='pulso'?'strong':'p')).textContent=artist
  const fav=q('#star,#like')
  fav.disabled=!currentUri
  fav.setAttribute('aria-pressed',likes.has(currentUri))
- const name=output?.name||'Dispositivos'
+ const name=!output?'Salida':output.id===stationDevice?stationName.replace('Esta ',''):output.name
+ document.querySelectorAll('#back,#forward').forEach(b=>b.disabled=!output)
+ q('main input').disabled=!item
  q('#source,#device').textContent=name+' ▾'
  const fixed=!output||output.supports_volume===false||output.volume_percent==null
  document.querySelectorAll('#minus,#plus,#vol,#mute').forEach(b=>b.disabled=fixed)
  if(theme==='pulso'){
  q('h1').style.fontSize=title.length>15?'36px':title.length>9?'54px':'78px'
- q('#count').textContent='SPOTIFY  /  '+(playing?'EN CURSO':'EN PAUSA')
+ q('#count').textContent='SPOTIFY  /  '+(!updated?'CONECTANDO':!output?'CUENTA VINCULADA':playing?'EN CURSO':'EN PAUSA')
  q('#star').textContent=likes.has(currentUri)?'★':'☆'
  q('#go').textContent=playing?'Ⅱ  PAUSAR':'▶  REPRODUCIR'
  q('nav').replaceChildren()
@@ -102,7 +109,7 @@ function display(){
  q('nav').append(b)
  })
  }else{
- q('#mix').textContent='Spotify'
+ q('#mix').textContent=updated&&!output?'Cuenta vinculada':'Spotify'
  q('#play').setAttribute('aria-label',playing?'Pausar':'Reproducir')
  q('#play').innerHTML=icon(playing?'M5 4h5v16H5zm9 0h5v16h-5z':'M6 3 21 12 6 21Z')
  const image=item?.album?.images?.[0]?.url||item?.images?.[0]?.url
@@ -144,7 +151,7 @@ async function devicesMenu(){
  dialog.querySelector('.account').textContent='Bluetooth'
  dialog.querySelector('.account').onclick=()=>bluetoothMenu(dialog)
  const account=document.createElement('button')
- account.textContent='Cuenta Spotify'
+ account.innerHTML='<span>Cuenta Spotify</span><small></small>'
  account.onclick=()=>location.assign('/spotify')
  const local=document.createElement('button')
  const here=!!stationDevice&&state.device?.id===stationDevice
@@ -157,6 +164,10 @@ async function devicesMenu(){
   if(here)return dialog.close()
   stationAudio(dialog)
  }
+ fetch('/bluetooth/list',{method:'POST'}).then(r=>r.ok?r.json():{}).then(({devices=[]})=>{
+  const speaker=devices.find(d=>d.connected)||devices.find(d=>d.paired)
+  if(speaker)local.querySelector('span').textContent=stationName+' · '+(speaker.connected?speaker.name:'parlante desconectado')
+ }).catch(()=>{})
  const status=document.createElement('div')
  status.textContent='Buscando otros dispositivos…'
  list.replaceChildren(local,status,account)
@@ -165,6 +176,7 @@ async function devicesMenu(){
   const entries=(await api('player/devices')).devices.filter(d=>d.id&&!d.is_restricted&&d.id!==stationDevice)
   if(!list.isConnected||!dialog.open||dialog.querySelector('.account').textContent!=='Bluetooth'||!status.isConnected)return
   status.remove()
+  account.querySelector('small').textContent='✓ Vinculada'
   for(const entry of entries){
    const active=entry.is_active??(entry.id===state.device?.id)
    const b=document.createElement('button')

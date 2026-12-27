@@ -76,7 +76,7 @@ git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.
 
 ## Audio en la Pi y Bluetooth
 
-Tocar el dispositivo en la parte superior abre Salida de audio. Esta Raspberry reproduce en la propia Pi mediante Spotify Web Playback SDK, que requiere Premium, el permiso streaming y Widevine en Chromium. Tras reiniciar la Pi o Chromium hay que elegirla de nuevo.
+Tocar el dispositivo en la parte superior abre Salida de audio. Esta Raspberry reproduce en la propia Pi mediante Spotify Web Playback SDK, que requiere Premium, el permiso streaming y Widevine en Chromium. Si no hay otra salida activa, por ejemplo tras reiniciar, basta con tocar reproducir o elegir una canción para activarla.
 
 Para vincular un parlante, ponerlo en modo emparejamiento y usar Bluetooth → Buscar parlantes → Vincular. El emparejamiento se conserva al reiniciar. La reconexión se hace desde el mismo menú, con Conectar.
 
