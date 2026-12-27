@@ -27,6 +27,8 @@ function observed(action,value,before,after){
   case 'volume':return after.device?.volume_percent===Number(value)
   case 'transfer':case 'start':return after.device?.id===value
   case 'track':return after.item?.uri===value
+  case 'tracks':return after.item?.uri==='spotify:track:'+value.slice(0,22)
+  case 'albumtrack':return after.context?.uri==='spotify:album:'+value.split(':')[0]
   case 'playlist':return after.context?.uri===value
   case 'seek':return Number.isFinite(position)&&Math.abs(position-Number(value))<2500
   default:return false
@@ -34,7 +36,7 @@ function observed(action,value,before,after){
 }
 async function command(action,value,device){
  if(pending)return
- if(!device&&updated&&!state.device&&['play','track','playlist','position'].includes(action)){
+ if(!device&&updated&&!state.device&&['play','track','playlist','position','albumtrack','tracks'].includes(action)){
   return startHere(id=>action==='play'?command('start',id):command(action,value,id))
  }
  pending=true

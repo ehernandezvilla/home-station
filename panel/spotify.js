@@ -58,11 +58,12 @@ async function check(){
   const data=await r.json()
   login.hidden=!!data.connected
   logout.hidden=!(data.connected||data.error)
-  if(data.connected&&location.search==='?audio=1'){
+  const grant={'?audio=1':['Activar audio local','Autoriza Spotify para reproducir en esta Raspberry.'],'?artistas=1':['Ver tus artistas','Autoriza Spotify para mostrar los artistas que sigues.']}[location.search]
+  if(data.connected&&grant){
    login.hidden=false
-   el('h1').textContent='Activar audio local'
-   msg.textContent='Autoriza Spotify para reproducir en esta Raspberry.'
+   el('h1').textContent=grant[0]
    if(data.pairing)await start()
+   msg.textContent=grant[1]
    return
   }
   if(data.connected){

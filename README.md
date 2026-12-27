@@ -74,6 +74,10 @@ git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.
   | tar --owner=0 --group=0 -czf home-station-pi.tar.gz -T -
 ```
 
+## Biblioteca
+
+Playlists muestra las listas creadas o guardadas en la cuenta. Spotify no entrega radios ni mixes generados por su servicio. Artistas muestra los que sigue la cuenta y sus álbumes, y requiere el permiso user-follow-read. Las sesiones anteriores a ese permiso deben vincularse de nuevo. Me gusta muestra las canciones guardadas y, como Spotify no permite reproducirlas como lista, envía hasta 50 desde la elegida.
+
 ## Inicio, clima y reposo
 
 El panel conectado abre en Inicio, con hora, clima, música en curso y accesos a Música, Clima, Reloj y Ajustes. Es una capa sobre el reproductor, por lo que la música no se corta al cambiar de pantalla. Desde el reproductor se vuelve con el botón de la casa, que reemplaza al engranaje. Ajustes está en Inicio.

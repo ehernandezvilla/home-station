@@ -3,7 +3,7 @@ const stationName=/Linux/.test(navigator.platform)?'Esta Raspberry':'Este equipo
 let withoutSpeaker=false
 // Only blocks when a paired speaker exists but is offline.
 async function speakerMissing(action,value,device){
- const starts=['play','next','previous','track','playlist','position'].includes(action)&&(device||state.device?.id)===stationDevice
+ const starts=['play','next','previous','track','playlist','position','albumtrack','tracks'].includes(action)&&(device||state.device?.id)===stationDevice
  if(!stationDevice||!(starts||(['transfer','start'].includes(action)&&value===stationDevice)))return false
  try{
   const r=await fetch('/bluetooth/list',{method:'POST',signal:AbortSignal.timeout(4000)})

@@ -41,3 +41,7 @@
 .library .lib-foot button[aria-label]{min-width:66px;font-size:30px}
 .library .lib-grid:not(:has(button)){display:flex;align-items:center;justify-content:center}
 .library input[type=search]{appearance:auto}
+.library .lib-tab{flex:none;padding:0 14px}
+.library .lib-tab[aria-pressed=true]{background:var(--ink);color:var(--base)}
+.pulso .library .lib-tab[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.library .lib-tab+button:not(.lib-tab){margin-left:auto}

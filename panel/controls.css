@@ -1,0 +1,28 @@
+/* Medidas táctiles comunes. Se carga al final para mandar sobre cada pantalla. */
+:root{--tap:64px;--tap-wide:116px}
+.home .h-head button,.library .lib-top button,.library .lib-top input,.library .lib-foot button,.live .outputs-head button,dialog.preferences button{height:var(--tap);min-width:var(--tap);padding:0 18px;font-size:19px;font-weight:600;text-align:center;position:relative;overflow:visible}
+.library .lib-top input{text-align:left;min-width:0}
+.home .h-head button,.library .lib-top>button:first-child:not(.lib-tab),.library .lib-top>button:last-child,.live .outputs-head button{min-width:var(--tap-wide)}
+.library .lib-top .lib-tab{padding:0 13px;font-size:18px}
+/* Zona invisible: perdona toques al borde sin pisar al vecino. */
+.home .h-head button::after,.library .lib-top button::after,.library .lib-foot button::after,.live .outputs-head button::after{content:'';position:absolute;inset:-6px}
+.home .h-head button::after{inset:-16px -14px -12px -24px}
+.library .lib-top>button:first-child::after{inset:-14px -6px -6px -20px}
+.library .lib-top>button:last-child::after{inset:-14px -20px -6px -6px}
+.library .lib-foot>button:first-child::after{inset:-6px -6px -14px -20px}
+.library .lib-foot>button:last-child::after{inset:-6px -20px -14px -6px}
+.library{grid-template-rows:var(--tap) minmax(0,1fr) var(--tap);gap:10px}
+.lib-grid{gap:8px}.lib-tile{width:54px;height:54px}
+.library:has(.keypad) .search-tabs{top:88px}
+.h-weather{grid-template-rows:var(--tap) minmax(0,1fr) 164px}
+.live dialog.outputs{max-height:464px;width:580px}
+.preferences div{margin:8px 0}
+.aurora button.theme,.aurora .find-music,.aurora .gear,.aurora #device,.aurora #shuffle,.aurora #like,.aurora #lists,.aurora #mute{height:var(--tap);min-width:var(--tap)}
+.aurora main input,.aurora footer input{height:var(--tap)}
+.aurora .progress{margin:-6px 0}
+.pulso .gear{width:var(--tap);height:74px;margin-right:0}
+.pulso.live #star{width:var(--tap)}
+.pulso.live aside h2 button{height:74px;padding-right:20px}
+.library .lib-foot>button:not([aria-label]){min-width:160px}
+.library .lib-foot .search-tabs button{padding:0 14px;min-width:112px;font-size:18px}
+dialog.preferences .timeout button{flex:1}
