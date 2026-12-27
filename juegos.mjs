@@ -36,18 +36,22 @@ export function inputs(text){
  }
 }
 // Eventos del táctil en 64 bits: 16 bytes de hora, tipo, código y valor.
-export function holdWatcher(done,ms=2000){
- let rest=Buffer.alloc(0),timer
+// La pantalla resistiva suelta el dedo por instantes: un corte breve no reinicia la cuenta.
+export function holdWatcher(done,ms=2000,gap=300){
+ let rest=Buffer.alloc(0),timer,lift,down=false
+ const clear=()=>{clearTimeout(timer);clearTimeout(lift);timer=null}
  return {
   feed(data){
    rest=Buffer.concat([rest,data])
    for(;rest.length>=24;rest=rest.subarray(24)){
     if(rest.readUInt16LE(16)!==1||rest.readUInt16LE(18)!==330)continue
-    clearTimeout(timer)
-    if(rest.readInt32LE(20)===1)timer=setTimeout(done,ms)
+    down=rest.readInt32LE(20)===1
+    clearTimeout(lift)
+    if(!down)lift=setTimeout(clear,gap)
+    else timer??=setTimeout(()=>{timer=null;if(down)done()},ms)
    }
   },
-  stop(){clearTimeout(timer)}
+  stop:clear
  }
 }
 const devices=()=>{try{return inputs(readFileSync('/proc/bus/input/devices','utf8'))}catch{return {pads:[],touch:null}}}
