@@ -16,7 +16,7 @@ const origin='http://127.0.0.1:8787'
 const random=()=>randomBytes(32).toString('base64url')
 const config=()=>parseEnv(readFileSync(new URL('.env',import.meta.url),'utf8'))
 const files={'/index.html':'index.html','/':'index.html','/spotify':'panel/spotify.html','/jugando':'panel/jugando.html'}
-for(const name of ['home.js','home.css','controls.css','audio.js','touch.css','touch.js','library.css','library.js','live.js','local.js','juegos.js','jugando.js','sistema.js','player.js','demo.js','spotify.js'])files['/panel/'+name]='panel/'+name
+for(const name of ['home.js','home.css','controls.css','audio.js','touch.css','touch.js','library.css','library.js','live.js','local.js','juegos.js','bluetooth.js','jugando.js','sistema.js','player.js','demo.js','spotify.js'])files['/panel/'+name]='panel/'+name
 // Only names found on disk at startup are served.
 const design=dir=>readdirSync(new URL('design/'+dir,import.meta.url))
 const publish=path=>{files['/design/'+path]='design/'+path}

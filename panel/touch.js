@@ -40,7 +40,7 @@ document.addEventListener('contextmenu',event=>event.preventDefault())
 function settings(){
  const box=document.createElement('dialog')
  box.className='preferences'
- box.innerHTML='<div><strong>Ajustes</strong><button>Cerrar</button></div><p>Mostrar reloj tras inactividad</p><div class="timeout"></div><div><span>Teclado en pantalla</span><button class="kbd"></button></div><div><button class="now">Ver reloj</button><button class="backdrop">Fondo del reloj</button></div>'
+ box.innerHTML='<div><strong>Ajustes</strong><button>Cerrar</button></div><p>Mostrar reloj tras inactividad</p><div class="timeout"></div><div><span>Teclado en pantalla</span><button class="kbd"></button></div><div><button class="now">Ver reloj</button><button class="backdrop">Fondo del reloj</button></div><div><button class="bt">Bluetooth</button><button class="sound">Salida de audio</button></div>'
  document.body.append(box)
  if(account?.until){
   const row=document.createElement('div'),text=document.createElement('span'),renew=document.createElement('button')
@@ -66,6 +66,8 @@ function settings(){
  keyboard.onclick=()=>{prefs.keyboard=!prefs.keyboard;remember();paint()}
  box.querySelector('button').onclick=()=>box.close()
  box.querySelector('.now').onclick=()=>{box.close();ambient()}
+ box.querySelector('.bt').onclick=()=>{box.close();bluetoothView()}
+ box.querySelector('.sound').onclick=()=>{box.close();devicesMenu(true);bluetoothMenu(q('dialog'))}
  box.querySelector('.backdrop').onclick=()=>{box.close();backdropMenu()}
  box.onclose=()=>{resetIdle();box.remove()}
  paint();box.showModal()

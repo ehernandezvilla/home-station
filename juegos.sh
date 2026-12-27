@@ -31,7 +31,6 @@ core_info_savestate_bypass = "true"
 libretro_info_path = "/usr/share/libretro/info"
 autosave_interval = "30"
 video_driver = "gl"
-# A pantalla completa labwc deja de pedir cuadros y el juego se congela.
 # Va en una ventana sin bordes: ver la regla de labwc más abajo.
 video_fullscreen = "false"
 video_windowed_fullscreen = "false"
@@ -42,7 +41,7 @@ video_font_enable = "false"
 aspect_ratio_index = "22"
 audio_driver = "pulse"
 audio_latency = "64"
-input_driver = "wayland"
+input_driver = "x"
 input_joypad_driver = "udev"
 joypad_autoconfig_dir = "$data/autoconfig"
 input_autodetect_enable = "true"
@@ -62,7 +61,7 @@ if ! grep -q retroarch "$rc"; then
 import sys
 path=sys.argv[1]
 text=open(path,encoding='utf-8').read()
-rule='''		<!-- Home Station: juegos sin bordes. Un píxel menos evita que labwc los congele. -->
+rule='''		<!-- Home Station: juegos sin bordes. -->
 		<windowRule identifier="*retroarch*" serverDecoration="no" skipTaskbar="yes">
 			<action name="MoveTo" x="0" y="0"/>
 			<action name="ResizeTo" width="800" height="479"/>

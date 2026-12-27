@@ -127,9 +127,9 @@ bash juegos.sh
 
 Los archivos .sfc, .smc o .zip van en `~/Juegos`. Otra carpeta se define con STATION_GAMES en .env. Desde Windows, arrastrarlos sobre `agregar-juego.cmd`. Una imagen con el mismo nombre del juego, en JPG, PNG o WebP, se usa como carátula. El proyecto no incluye juegos: usa copias propias o juegos libres.
 
-Para vincular un mando, ponerlo en modo emparejamiento y usar Juegos → Mandos → Buscar mando. Después se reconecta al encenderlo. Un mando USB no necesita vinculación.
+Para vincular un mando, ponerlo en modo emparejamiento y usar Juegos → Mandos o Ajustes → Bluetooth, y tocar Buscar. Ajustes → Bluetooth sirve también para parlantes, teclados y otros dispositivos: ahí se conectan, desconectan u olvidan. Después se reconecta al encenderlo. Un mando USB no necesita vinculación.
 
-El juego se abre en una ventana sin bordes de 800 × 479 px, con una regla que `juegos.sh` agrega a `~/.config/labwc/rc.xml`: a pantalla completa, labwc 0.20 lo congelaba. Con otra resolución hay que ajustar esa regla.
+El juego se abre en una ventana sin bordes de 800 × 479 px, con una regla que `juegos.sh` agrega a `~/.config/labwc/rc.xml`. Usa X11 (Xwayland): por Wayland, RetroArch 1.20 se congelaba al azar. Con otra resolución hay que ajustar esa regla.
 
 Para salir, pulsar Select + Start en el mando (Vista + Menú en uno de Xbox) o mantener el dedo 2 segundos en la pantalla. La partida se guarda al salir y continúa ahí la próxima vez. Al entrar a Juegos se detiene la música y se cierra Spotify en la Pi; mientras se juega, el panel queda reducido a una página mínima. Al volver a reproducir, Spotify tarda unos segundos en prepararse. Con un parlante Bluetooth el sonido puede llegar con retraso; con cable no ocurre.
 

@@ -40,7 +40,7 @@ function gamesMenu(){
  }
  async function home(){
   const token=reset('Juegos')
-  button(top,'Mandos',()=>pads('list'))
+  button(top,'Mandos',()=>bluetoothView('pad',home))
   button(top,'Cerrar',close,'lib-main')
   grid.textContent='Cargando…'
   try{
@@ -67,7 +67,7 @@ function gamesMenu(){
   reset(g.name,home)
   button(top,'Cerrar',close)
   grid.textContent='Para jugar necesitas un mando. Conéctalo por Bluetooth o USB.'
-  button(foot,'Buscar mando',()=>pads('scan'),'lib-main')
+  button(foot,'Conectar mando',()=>bluetoothView('pad',home),'lib-main')
   button(foot,'Abrir igual',()=>start(g))
  }
  async function start(g){
@@ -91,22 +91,6 @@ function gamesMenu(){
    if(token!==version||!data||data.playing===file)continue
    return home()
   }
- }
- async function pads(action,id=''){
-  const token=reset('Mandos',home)
-  button(top,'Cerrar',close)
-  grid.textContent=action==='scan'?'Buscando durante 8 segundos. Deja el mando en modo emparejamiento…':'Consultando Bluetooth…'
-  try{
-   const r=live?await fetch('/bluetooth/'+action+'?kind=pad&id='+encodeURIComponent(id),{method:'POST'}):null
-   if(r&&!r.ok)throw Error()
-   const {devices=[],message}=r?await r.json():{devices:[{id:'x',name:'Mando de ejemplo',paired:true,connected:true}]}
-   if(token!==version)return
-   grid.replaceChildren()
-   for(const [i,d] of devices.slice(0,6).entries())row(d.name,d.connected?'Conectado · Toca para desconectar':d.paired?'Toca para conectar':'Toca para vincular',String(i+1).padStart(2,'0'),'',()=>pads(d.connected?'disconnect':'connect',d.id))
-   if(!devices.length)grid.textContent=message||'Pon el mando en modo emparejamiento y toca Buscar mando. Un mando USB funciona con solo enchufarlo.'
-   else if(message)notice(message)
-  }catch{if(token===version)grid.textContent='Bluetooth disponible en la Raspberry.'}
-  if(token===version)button(foot,'Buscar mando',()=>pads('scan'),'lib-main')
  }
  box.onkeydown=e=>{if(e.key==='Escape')close()}
  box.tabIndex=-1;box.focus()
