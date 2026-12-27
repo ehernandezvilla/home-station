@@ -63,7 +63,7 @@ async function start(file){
  if(current)throw fail(409,'en curso')
  const began=Date.now(),{touch}=devices()
  problem=''
- const game=spawn('/usr/bin/systemd-run',['--user','--collect','--wait','--quiet','--expand-environment=no','--unit='+unit,'--property=TimeoutStopSec=8','--setenv=WAYLAND_DISPLAY=wayland-0','/usr/bin/retroarch','--fullscreen','--config',conf,'--libretro',core,join(root,file)],{stdio:'ignore'})
+ const game=spawn('/usr/bin/systemd-run',['--user','--collect','--wait','--quiet','--expand-environment=no','--unit='+unit,'--property=TimeoutStopSec=8','--setenv=WAYLAND_DISPLAY=wayland-0','/usr/bin/retroarch','--config',conf,'--libretro',core,join(root,file)],{stdio:'ignore'})
  current=file
  let reader,hold
  if(touch){

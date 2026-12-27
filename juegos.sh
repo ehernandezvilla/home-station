@@ -31,9 +31,11 @@ core_info_savestate_bypass = "true"
 libretro_info_path = "/usr/share/libretro/info"
 autosave_interval = "30"
 video_driver = "gl"
-video_fullscreen = "true"
-video_windowed_fullscreen = "true"
-# Con sincronía vertical el juego se congela en labwc. El audio marca el ritmo.
+# A pantalla completa labwc deja de pedir cuadros y el juego se congela.
+# Va en una ventana sin bordes: ver la regla de labwc más abajo.
+video_fullscreen = "false"
+video_windowed_fullscreen = "false"
+# El audio marca el ritmo.
 video_vsync = "false"
 video_smooth = "false"
 video_font_enable = "false"
@@ -50,4 +52,30 @@ pause_nonactive = "false"
 menu_enable_widgets = "false"
 network_cmd_enable = "false"
 CONF
+# Conserva lo que ya tenga rc.xml, como la calibración del táctil.
+rc=$HOME/.config/labwc/rc.xml
+mkdir -p "${rc%/*}"
+[[ -f $rc ]] || printf '<?xml version="1.0"?>\n<openbox_config xmlns="http://openbox.org/3.4/rc">\n</openbox_config>\n' > "$rc"
+if ! grep -q retroarch "$rc"; then
+  cp "$rc" "$rc.respaldo-juegos"
+  python3 - "$rc" <<'PY'
+import sys
+path=sys.argv[1]
+text=open(path,encoding='utf-8').read()
+rule='''		<!-- Home Station: juegos sin bordes. Un píxel menos evita que labwc los congele. -->
+		<windowRule identifier="*retroarch*" serverDecoration="no" skipTaskbar="yes">
+			<action name="MoveTo" x="0" y="0"/>
+			<action name="ResizeTo" width="800" height="479"/>
+		</windowRule>
+'''
+if '</windowRules>' in text:
+    text=text.replace('</windowRules>',rule+'	</windowRules>',1)
+elif '</openbox_config>' in text:
+    text=text.replace('</openbox_config>','	<windowRules>\n'+rule+'	</windowRules>\n</openbox_config>',1)
+else:
+    sys.exit('No se reconoce '+path)
+open(path,'w',encoding='utf-8').write(text)
+PY
+  pkill -HUP -x labwc || true
+fi
 echo "Juegos listo. Copia tus archivos .sfc, .smc o .zip en $HOME/Juegos"

@@ -129,6 +129,8 @@ Los archivos .sfc, .smc o .zip van en `~/Juegos`. Otra carpeta se define con STA
 
 Para vincular un mando, ponerlo en modo emparejamiento y usar Juegos → Mandos → Buscar mando. Después se reconecta al encenderlo. Un mando USB no necesita vinculación.
 
+El juego se abre en una ventana sin bordes de 800 × 479 px, con una regla que `juegos.sh` agrega a `~/.config/labwc/rc.xml`: a pantalla completa, labwc 0.20 lo congelaba. Con otra resolución hay que ajustar esa regla.
+
 Para salir, pulsar Select + Start en el mando (Vista + Menú en uno de Xbox) o mantener el dedo 2 segundos en la pantalla. La partida se guarda al salir y continúa ahí la próxima vez. Al entrar a Juegos se detiene la música y se cierra Spotify en la Pi; mientras se juega, el panel queda reducido a una página mínima. Al volver a reproducir, Spotify tarda unos segundos en prepararse. Con un parlante Bluetooth el sonido puede llegar con retraso; con cable no ocurre.
 
 ## Audio en la Pi y Bluetooth
