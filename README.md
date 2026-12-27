@@ -76,7 +76,14 @@ git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.
 
 ## Biblioteca
 
-Playlists muestra las listas creadas o guardadas en la cuenta. Spotify no entrega radios ni mixes generados por su servicio. Artistas muestra los que sigue la cuenta y sus álbumes, y requiere el permiso user-follow-read. Las sesiones anteriores a ese permiso deben vincularse de nuevo. Me gusta muestra las canciones guardadas y, como Spotify no permite reproducirlas como lista, envía hasta 50 desde la elegida.
+Playlists muestra las listas creadas o guardadas en la cuenta. Artistas muestra los que sigue la cuenta y sus álbumes, y requiere el permiso user-follow-read. Las sesiones anteriores a ese permiso deben vincularse de nuevo. Me gusta muestra las canciones guardadas y, como Spotify no permite reproducirlas como lista, envía hasta 50 desde la elegida.
+
+### Restricciones de Spotify
+
+- Las playlists propias y las compartidas que se guardaron en la cuenta aparecen en el panel. Las creadas por Spotify, como la radio de una canción, no aparecen. Comprobado por el usuario en el dispositivo el 27 de diciembre de 2026. Spotify [limitó el acceso de apps nuevas](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api) a sus listas algorítmicas y editoriales, aunque no detalla el efecto en este listado.
+- Para escuchar una radio en la Pi, reproducir algo en ella, abrir la radio en el celular y elegir Home Station como dispositivo. El usuario confirmó que puede iniciar una playlist desde el celular y usar la pantalla como control.
+- No hay descargas ni modo sin conexión. El reproductor web transmite y los [términos](https://developer.spotify.com/terms) no permiten guardar copias.
+- Las recomendaciones, los artistas relacionados y las canciones más populares de un artista no están disponibles para esta app.
 
 ## Inicio, clima y reposo
 
