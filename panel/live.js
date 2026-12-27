@@ -256,6 +256,7 @@ function startLive(){
  sync().then(()=>playlists()).catch(e=>notice(e.message))
  setInterval(()=>{if(!document.hidden)sync()},6000)
  setInterval(tickLive,1000)
+ setInterval(watchSpeaker,5000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 }
 

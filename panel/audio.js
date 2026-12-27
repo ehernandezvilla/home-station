@@ -13,10 +13,21 @@ async function speakerMissing(action,value,device){
   return !withoutSpeaker&&devices.some(d=>d.paired)
  }catch{return false}
 }
-function askSpeaker(resume){
+function askSpeaker(resume,text){
  q('dialog').close()
  devicesMenu()
- bluetoothMenu(q('dialog'),resume)
+ bluetoothMenu(q('dialog'),resume,text)
+}
+let watching=false
+async function watchSpeaker(){
+ const idle=()=>document.hidden||pending||!playing||q('dialog').open||!stationDevice||state.device?.id!==stationDevice
+ if(watching||withoutSpeaker||idle())return
+ watching=true
+ try{
+  if(!await speakerMissing('play')||idle())return
+  await command('pause')
+  askSpeaker(()=>command('play'),'Se desconectó el parlante y la música quedó en pausa.')
+ }finally{watching=false}
 }
 // Runs the pending action here when Spotify has no active output.
 function startHere(run){
@@ -87,7 +98,7 @@ async function stationAudio(dialog,run=id=>command('transfer',id)){
   list.append(button)
  }
 }
-function bluetoothMenu(dialog,resume){
+function bluetoothMenu(dialog,resume,text='El parlante no está conectado. Enciéndelo y conéctalo para reproducir.'){
  dialog.querySelector('.outputs-head span').textContent='Bluetooth'
  const back=dialog.querySelector('.account')
  back.textContent='Volver'
@@ -109,7 +120,7 @@ function bluetoothMenu(dialog,resume){
    const {devices=[],message:result}=await r.json()
    message.textContent=result||(devices.length?'Elige un parlante o busca otro.':action==='scan'?'No se encontraron parlantes. Pon el parlante en modo emparejamiento y busca de nuevo.':'Pulsa Bluetooth en el JBL y luego Buscar.')
    if(resume&&devices.some(d=>d.connected)){dialog.close();return resume()}
-   if(resume&&!result)message.textContent='El parlante no está conectado. Enciéndelo y conéctalo para reproducir.'
+   if(resume&&!result)message.textContent=text
    for(const d of devices){
     button((d.connected?'Usar · ':d.paired?'Conectar · ':'Vincular · ')+d.name,()=>run('connect',d.id))
     if(d.connected)button('Desconectar · '+d.name,()=>run('disconnect',d.id))

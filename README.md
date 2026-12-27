@@ -80,7 +80,7 @@ Tocar el dispositivo en la parte superior abre Salida de audio. Esta Raspberry r
 
 Para vincular un parlante, ponerlo en modo emparejamiento y usar Bluetooth → Buscar parlantes → Vincular. El emparejamiento se conserva al reiniciar. La reconexión se hace desde el mismo menú, con Conectar.
 
-Si hay un parlante vinculado pero desconectado, al reproducir en la Pi se ofrece conectarlo o continuar sin Bluetooth. La comprobación ocurre al reproducir, cambiar de canción o elegir música. No detecta una desconexión a mitad de una canción.
+Si hay un parlante vinculado pero desconectado, al reproducir en la Pi se ofrece conectarlo o continuar sin Bluetooth. La comprobación ocurre al reproducir, cambiar de canción o elegir música, y cada 5 segundos mientras suena en la Pi. Si el parlante se desconecta a mitad de una canción, se pausa y se ofrece lo mismo.
 
 ## Vinculación con otro dispositivo
 
