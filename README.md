@@ -4,10 +4,10 @@ Control táctil de Spotify Premium para otro dispositivo. Abrir `index.html` par
 
 ## Primera versión
 
-- Raspberry Pi 4, microSD de al menos 32 GB, fuente y Wi-Fi disponibles. Pantalla confirmada por foto: 5inch HDMI LCD V2, 800 × 480 px, controlador táctil XPT2046. Diseño horizontal. Validar en la Pi la conexión del táctil, la orientación y la precisión en los bordes.
-- Base propuesta: Raspberry Pi OS de 64 bits con escritorio y Chromium en modo kiosco. Conservar la sesión gráfica para ejecutar aplicaciones nativas en el futuro.
+- Raspberry Pi 4, microSD de al menos 32 GB, fuente y Wi-Fi disponibles. Pantalla confirmada por foto: 5inch HDMI LCD V2, 800 × 480 px, controlador táctil XPT2046. Diseño horizontal. Táctil validado en la Pi, incluidas las esquinas.
+- Base: Raspberry Pi OS de 64 bits con escritorio y Chromium en modo kiosco. Conservar la sesión gráfica para ejecutar aplicaciones nativas en el futuro.
 - Integrar Spotify mediante un servicio local con OAuth, consultar el dispositivo activo y mostrar canción, portada y progreso. Implementar reproducción, cambio de pista, volumen cuando esté disponible y favoritos. Prever estados sin conexión, sin dispositivo activo y sesión vencida.
-- Validar en la Pi el arranque sin teclado, la respuesta táctil y los cambios iniciados desde el celular.
+- Validado en la Pi: táctil, arranque hasta el reproductor sin intervención y audio por un parlante Bluetooth. Las pruebas pendientes están en el tablero.
 
 ## Extras opcionales para el final (nice to have)
 
@@ -27,8 +27,6 @@ La maqueta anterior con el selector de apps queda en panel/demo-inicial.html. Pa
 Después de Spotify, medir el consumo conjunto de Pi y LCD para elegir batería según autonomía deseada. Revisar primero los sensores de presencia y luz disponibles. Reservar carcasa y perilla para el diseño físico final. Usar AliExpress para las compras de componentes.
 
 
-
-
 ## Conexión de Spotify en el PC
 
 Con Node.js 22.12 o posterior, ejecutar `npm start` y abrir http://127.0.0.1:8787/spotify en el mismo PC. Si falta `.env`, copiar `.env.example` con ese nombre. Registrar http://127.0.0.1:8787/callback en el Dashboard y completar SPOTIFY_CLIENT_ID en `.env`. Se lee al iniciar la autorización. Usamos PKCE sin Client Secret.
@@ -46,9 +44,9 @@ Abrir [el tablero interno](kanban.html) directamente o desde Ajustes. Los hitos 
 
 En Pulso o Aurora, tocar el engranaje para configurar el teclado y el reloj tras 1, 5 o 15 minutos de inactividad. El modo Nunca está seleccionado de forma inicial. El reloj se cierra con un toque y no apaga la retroiluminación. El teclado se ofrece en la búsqueda y el filtro de la biblioteca del reproductor conectado. La autorización externa de Spotify usa su propia interfaz.
 
-## Instalación en la Pi (pendiente de prueba física)
+## Instalación en la Pi
 
-Con Raspberry Pi OS de 64 bits con escritorio y labwc, copiar home-station-pi.tar.gz al directorio personal. Desde la terminal de la Pi ejecutar como usuario normal, sin anteponer sudo:
+Requiere Raspberry Pi OS de 64 bits con escritorio, labwc e inicio de sesión gráfico automático. Probado en una Pi 4 con Debian 13. Copiar home-station-pi.tar.gz al directorio personal y, como usuario normal, sin anteponer sudo, ejecutar en la Pi:
 
 ```bash
 mkdir -p ~/home-station
@@ -57,7 +55,32 @@ cd ~/home-station
 bash install.sh --kiosk
 ```
 
-Omitir --kiosk para probar primero el servidor sin añadir el arranque de Chromium. Se solicita el Client ID público de Spotify. No copiar la sesión ni el .env del PC. El modo kiosco se abre en la siguiente sesión gráfica de labwc, con un perfil propio que requiere autorizar Spotify en la Pi. Para arrancar sin teclado comprobar el inicio automático de sesión gráfica. Salir con Alt+F4. El instalador no cambia la calibración, el cableado ni la resolución del LCD.
+Omitir --kiosk para probar primero el servidor sin añadir el arranque de Chromium. Se solicita el Client ID público de Spotify. No copiar la sesión ni el .env del PC. Salir del kiosco con Alt+F4. El instalador no cambia la calibración, el cableado ni la resolución del LCD.
+
+Para habilitar el táctil XPT2046, ejecutar `sudo bash touch-setup.sh` con un teclado conectado y seguir las indicaciones. Respalda config.txt antes de modificarlo y requiere reiniciar.
+
+El kiosco usa un perfil propio de Chromium con `--password-store=basic`, para que el llavero del sistema no pida contraseña al arrancar. Sus cookies quedan menos protegidas ante quien tenga acceso a la microSD.
+
+### Actualizar una instalación
+
+Respaldar ~/home-station, extraer el paquete encima con el mismo comando tar y reiniciar la Pi. El paquete no incluye .env ni .env.session, por lo que se conservan la configuración y la vinculación.
+
+### Generar el paquete
+
+Desde Git Bash, en la raíz del proyecto. Solo incluye archivos seguidos por git:
+
+```bash
+git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html kanban.html tablero.js README.md 'panel/*.js' 'panel/*.css' 'panel/*.svg' panel/spotify.html \
+  | tar --owner=0 --group=0 -czf home-station-pi.tar.gz -T -
+```
+
+## Audio en la Pi y Bluetooth
+
+Tocar el dispositivo en la parte superior abre Salida de audio. Esta Raspberry reproduce en la propia Pi mediante Spotify Web Playback SDK, que requiere Premium, el permiso streaming y Widevine en Chromium. Tras reiniciar la Pi o Chromium hay que elegirla de nuevo.
+
+Para vincular un parlante, ponerlo en modo emparejamiento y usar Bluetooth → Buscar parlantes → Vincular. El emparejamiento se conserva al reiniciar. La reconexión se hace desde el mismo menú, con Conectar.
+
+Si hay un parlante vinculado pero desconectado, al reproducir en la Pi se ofrece conectarlo o continuar sin Bluetooth. La comprobación ocurre al reproducir, cambiar de canción o elegir música. No detecta una desconexión a mitad de una canción.
 
 ## Vinculación con otro dispositivo
 
