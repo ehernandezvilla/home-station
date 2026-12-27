@@ -15,3 +15,5 @@ button.network{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;hei
 .library:has(.keypad) .search-tabs{visibility:visible;position:absolute;top:94px;left:20px;right:20px}
 .library .search-tabs button{flex:1}
 .library button,.library input{-webkit-tap-highlight-color:transparent}
+dialog.preferences.settings{width:760px}
+.settings .timeout button,.settings div:last-child button{flex:1}

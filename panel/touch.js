@@ -39,8 +39,8 @@ document.addEventListener('click',event=>{
 document.addEventListener('contextmenu',event=>event.preventDefault())
 function settings(){
  const box=document.createElement('dialog')
- box.className='preferences'
- box.innerHTML='<div><strong>Ajustes</strong><button>Cerrar</button></div><p>Mostrar reloj tras inactividad</p><div class="timeout"></div><div><span>Teclado en pantalla</span><button class="kbd"></button></div><div><button class="now">Ver reloj</button><button class="backdrop">Fondo del reloj</button></div><div><button class="bt">Bluetooth</button><button class="sound">Salida de audio</button></div>'
+ box.className='preferences settings'
+ box.innerHTML='<div><strong>Ajustes</strong><button>Cerrar</button></div><p>Mostrar reloj tras inactividad</p><div class="timeout"></div><div><span>Teclado en pantalla</span><button class="kbd"></button></div><div><button class="now">Ver reloj</button><button class="backdrop">Fondo del reloj</button><button class="bt">Bluetooth</button><button class="sound">Salida de audio</button></div>'
  document.body.append(box)
  if(account?.until){
   const row=document.createElement('div'),text=document.createElement('span'),renew=document.createElement('button')
