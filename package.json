@@ -1,1 +1,13 @@
-{"name":"home-station","private":true,"scripts":{"start":"node server.mjs"},"engines":{"node":">=22.12"}}
+{
+ "name": "home-station",
+ "description": "Touch home station for Raspberry Pi: Spotify, weather and clock with swappable skins",
+ "license": "MIT",
+ "private": true,
+ "scripts": {
+  "start": "node server.mjs",
+  "test": "node test-pairing.mjs"
+ },
+ "engines": {
+  "node": ">=22.12"
+ }
+}

@@ -46,3 +46,15 @@ dialog.scene-view{border-radius:0;outline:none;padding:0;border:0;width:800px;he
 .home .h-wx,.home .h-open{box-shadow:none}
 .home .h-auth{align-self:flex-start;min-height:var(--tap);padding:0 18px;background:var(--accent);color:var(--active)}
 .home [hidden],.scene-view [hidden]{display:none}
+/* Fondos propios: recorte al centro y sombra arriba para leer la hora. */
+.photo{display:block;width:100%;height:100%;object-fit:cover}
+.scene-view .photo{position:absolute;inset:0;opacity:0}
+.scene-view.dressed .photo{opacity:1}
+.scene-view.dressed .s-top{inset:0 0 auto;padding:26px 28px 60px;background:linear-gradient(#000a,#0006 65%,#0000)}
+dialog.preferences.backdrops{width:760px;padding:12px 22px}
+.backdrops section{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:130px;gap:10px;height:270px}
+dialog.preferences.backdrops section button{position:relative;height:130px;padding:0;overflow:hidden;background:url(../design/assets/landscape.svg) center/cover}
+.backdrops section .photo{position:absolute;inset:0;background:var(--tile);pointer-events:none}
+.backdrops section span{position:absolute;inset:auto 0 0;padding:7px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#000b;color:#fff;font-size:17px}
+.backdrops section [aria-pressed=true]{outline:4px solid var(--accent);outline-offset:-4px}
+.backdrops section [aria-pressed=true] span::before{content:'✓ '}

@@ -3,3 +3,11 @@
 !.env.example
 node_modules/
 *.tar.gz
+# Fondos personales y dirección de la Pi
+fondos/*
+!fondos/README.md
+pi-host.txt
+
+# Seguimiento interno: solo en el PC
+kanban.html
+tablero.js

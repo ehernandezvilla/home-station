@@ -1,8 +1,10 @@
 ﻿import {createCipheriv,createDecipheriv,randomBytes,createHash} from 'node:crypto'
-import {readFileSync,writeFileSync,unlinkSync,appendFileSync} from 'node:fs'
+import {readFileSync,writeFileSync,unlinkSync,appendFileSync,copyFileSync,chmodSync,constants} from 'node:fs'
 import {parseEnv} from 'node:util'
 const env=new URL('.env',import.meta.url)
 const file=new URL('.env.session',import.meta.url)
+// Descarga nueva: parte de la configuración de ejemplo, para que la demo funcione sin pasos previos.
+try{copyFileSync(new URL('.env.example',import.meta.url),new URL('.env',import.meta.url),constants.COPYFILE_EXCL);chmodSync(new URL('.env',import.meta.url),0o600)}catch(e){if(!['EEXIST','ENOENT'].includes(e.code))throw e}
 let secret=parseEnv(readFileSync(env,'utf8')).STATION_SESSION_KEY
 if(!secret){
  secret=randomBytes(32).toString('hex')

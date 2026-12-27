@@ -1,4 +1,5 @@
 import {weather} from './weather.mjs'
+import {list,deliver} from './fondos.mjs'
 import {bluetooth} from './bluetooth.mjs'
 import {pairing} from './pairing.mjs'
 ﻿import {save,restore,forget,extend,deadline} from './session.mjs'
@@ -59,6 +60,17 @@ createServer(async(req,res)=>{
  if(req.method==='GET'&&Object.hasOwn(files,path)){
  const file=files[path]
  return send(200,readFileSync(new URL(file,import.meta.url)),mime[file.split('.').pop()])
+ }
+ if(path==='/fondos'){
+  if(req.method!=='GET')return send(405)
+  return send(200,JSON.stringify(list()),'application/json')
+ }
+ if(path.startsWith('/fondos/')){
+  if(req.method!=='GET')return send(405)
+  let name=''
+  try{name=decodeURIComponent(path.slice(8))}catch{}
+  if(!deliver(name,req,res))send(404)
+  return
  }
  if(path==='/weather'){
   if(req.method!=='GET')return send(405)

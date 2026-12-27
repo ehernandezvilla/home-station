@@ -11,13 +11,17 @@ fi
 [[ $EUID != 0 && $(uname -m) == aarch64 && -f /etc/rpi-issue ]] || { echo 'Ejecutar como usuario normal en Raspberry Pi OS de 64 bits.'; exit 1; }
 [[ "$root" == "$HOME/home-station" ]] || { echo 'Extrae el proyecto en ~/home-station'; exit 1; }
 umask 077
+mkdir -p fondos
 sudo apt-get update
 sudo apt-get install -y nodejs chromium curl
 bash install.sh --check
-if [[ ! -f .env ]]; then
+if ! grep -qE '^SPOTIFY_CLIENT_ID=.+' .env 2>/dev/null; then
   read -rp 'Client ID de Spotify: ' client
   [[ $client =~ ^[a-zA-Z0-9]+$ ]] || exit 1
-  printf 'SPOTIFY_CLIENT_ID=%s\nSPOTIFY_REDIRECT_URI=http://127.0.0.1:8787/callback\n' "$client" > .env
+  # Conserva lo que ya hubiera, como la clave de sesión o el lugar del clima.
+  touch .env
+  sed -i '/^SPOTIFY_CLIENT_ID=/d;/^SPOTIFY_REDIRECT_URI=/d' .env
+  printf 'SPOTIFY_CLIENT_ID=%s\nSPOTIFY_REDIRECT_URI=http://127.0.0.1:8787/callback\n' "$client" >> .env
 fi
 chmod 600 .env
 mkdir -p "$HOME/.config/systemd/user"

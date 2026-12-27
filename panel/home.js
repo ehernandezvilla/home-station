@@ -105,9 +105,10 @@ function showHome(view='main'){
 }
 function weatherView(box){
  const w=weatherNow
- box.innerHTML='<div class="h-weather"><div class="h-head"><button>‹ Inicio</button><span>Santiago</span><span class="h-soft"></span></div></div>'
+ box.innerHTML='<div class="h-weather"><div class="h-head"><button>‹ Inicio</button><span class="h-place"></span><span class="h-soft"></span></div></div>'
  box.querySelector('button').onclick=()=>showHome()
  const view=box.firstChild
+ box.querySelector('.h-place').textContent=w?.place||'Clima'
  if(!w){
   const p=document.createElement('div')
   p.textContent='Clima no disponible. Se reintenta solo.'
@@ -131,6 +132,74 @@ function phase(now=hhmm()){
  return n>up&&n<down?'day':'night'
 }
 const skyline='M0 368V338h34v-18h26v28h30v-40h24v34h36v-20h30v30h40v-46h28v40h34v-22h26v28h38V262l12-22 12 22v90h32v-34h30v26h36v-44h26v40h40v-22h30v26h34v-38h28v34h38v-20h30v24h32v-36h26v32H800v112H0Z'
+// Fondos propios: archivos de la carpeta fondos/. Sin elección, o si uno falla, queda el paisaje.
+async function backdrops(){
+ if(location.protocol==='file:')return []
+ try{const r=await fetch('/fondos');return r.ok?await r.json():[]}catch{return []}
+}
+function media(file,done){
+ const el=document.createElement(file.video?'video':'img')
+ if(file.video)Object.assign(el,{muted:true,loop:true,autoplay:true,playsInline:true})
+ el.className='photo'
+ el.addEventListener(file.video?'loadeddata':'load',done)
+ el.addEventListener('error',()=>el.remove())
+ el.src='/fondos/'+encodeURIComponent(file.name)
+ return el
+}
+function show(view,file){
+ const old=view.querySelectorAll('.photo')
+ const el=media(file,()=>{
+  old.forEach(e=>e.remove())
+  view.classList.add('dressed')
+ })
+ el.addEventListener('error',()=>{if(!view.querySelector('.photo'))view.classList.remove('dressed')})
+ view.querySelector('.scene').after(el)
+}
+async function dress(view){
+ const chosen=prefs.background
+ if(!chosen)return
+ const files=await backdrops()
+ if(!view.isConnected||!files.length)return
+ if(chosen!=='*'){
+  const file=files.find(f=>f.name===chosen)
+  return file&&show(view,file)
+ }
+ let i=Math.floor(Math.random()*files.length)
+ show(view,files[i])
+ if(files.length<2)return
+ const timer=setInterval(()=>show(view,files[i=(i+1)%files.length]),600000)
+ view.addEventListener('close',()=>clearInterval(timer))
+}
+// Elegir fondo: una página de miniaturas, porque el táctil no desplaza listas.
+async function backdropMenu(){
+ const files=await backdrops()
+ const options=[{label:'Paisaje',value:''},...(files.length>1?[{label:'Rotar todos',value:'*'}]:[]),...files.map(f=>({label:f.name.replace(/\.[^.]+$/,''),value:f.name,file:f}))]
+ const box=document.createElement('dialog'),pages=Math.ceil(options.length/6)
+ box.className='preferences backdrops'
+ box.innerHTML='<div><strong>Fondo del reloj</strong><button>Cerrar</button></div><section></section><div class="b-foot"><button aria-label="Anterior">‹</button><span></span><button aria-label="Siguiente">›</button></div>'
+ const [close,prev,next]=box.querySelectorAll('button')
+ let page=Math.max(0,Math.floor(options.findIndex(o=>o.value===(prefs.background||''))/6))
+ function paint(){
+  box.querySelector('section').replaceChildren(...options.slice(page*6,page*6+6).map(o=>{
+   const b=document.createElement('button'),name=document.createElement('span')
+   name.textContent=o.label
+   b.setAttribute('aria-pressed',o.value===(prefs.background||''))
+   if(o.file){const el=media(o.file,()=>{});el.autoplay=false;b.append(el)}
+   b.append(name)
+   b.onclick=()=>{prefs.background=o.value;remember();box.close();ambient()}
+   return b
+  }))
+  box.querySelector('.b-foot span').textContent=files.length?(page+1)+' / '+pages:'Copia imágenes o videos en la carpeta fondos'
+  prev.disabled=!page
+  next.disabled=page>=pages-1
+ }
+ close.onclick=()=>box.close()
+ prev.onclick=()=>{page--;paint()}
+ next.onclick=()=>{page++;paint()}
+ box.onclose=()=>{resetIdle();box.remove()}
+ document.body.append(box)
+ paint();box.showModal()
+}
 function ambient(){
  if(document.querySelector('dialog[open],.ambient,.library'))return
  const view=document.createElement('dialog')
@@ -138,6 +207,7 @@ function ambient(){
  view.setAttribute('aria-label','Reloj. Toca para volver')
  view.innerHTML='<svg class="scene" viewBox="0 0 800 480" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset=".75" stop-color="var(--s2)"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h800v480H0z"/><circle fill="var(--sun)"/><path fill="var(--m1)" d="M0 268 70 226l52 26 88-66 64 48 58-28 84 58 74-50 70 32 92-74 66 52 82-42v230H0Z"/><path fill="#fff" opacity=".8" d="m210 186-30 23 18 5 12-9 14 12 14-6ZM652 172l-34 27 20 3 14-11 16 14 16-7Z"/><path fill="var(--m2)" d="M0 322c90-52 160-44 238-14 92-40 176-30 250 4 90-48 210-44 312-4v172H0Z"/><path fill="var(--city)" d="'+skyline+'"/><path stroke="var(--win)" stroke-width="4" stroke-dasharray="4 13" d="M98 326h12M98 342h12M228 320h20M346 280h12M346 300h12M346 320h12M480 312h16M622 320h18M730 330h16"/></svg><div class="s-top"><div><span class="h-date"></span><div class="h-clock"></div></div><div class="s-wx"><b></b><div></div><div></div></div></div><div class="s-foot"><div class="h-art"></div><div class="h-text"><span></span><span></span></div><span class="brand" role="img" aria-label="Spotify"></span><span class="s-hint">Toca para volver</span></div>'
  document.body.append(view)
+ dress(view)
  function update(){
   const w=weatherNow,part=phase()
   view.classList.remove('day','night','dusk','gray')
