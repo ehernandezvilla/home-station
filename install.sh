@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 root=$(pwd -P)
 if [[ ${1:-} == --check ]]; then
+  bash -n musica.sh
   for file in *.mjs panel/*.js design/*.js design/skins/*/skin.js; do node --check "$file"; done
   node -e 'if(!require("node:util").parseEnv) process.exit(1)'
   echo 'Archivos y runtime OK'

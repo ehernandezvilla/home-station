@@ -12,7 +12,9 @@ Una estación táctil para Raspberry Pi con Spotify, clima y reloj, y diseños q
 
 ## Qué hace
 
-- **Música:** controla Spotify Premium en la propia Pi, con un parlante Bluetooth, o en otros equipos, como un Echo.
+- **Spotify:** controla Spotify Premium en la propia Pi o en otros equipos, como un Echo.
+- **Mi música:** tus archivos MP3, FLAC, AAC, OGG, Opus y WAV, sin internet ni cuenta. Usa [MPD](https://www.musicpd.org) como motor. Ver [cómo instalarla](docs/guia.md#mi-música).
+- **Salida de audio:** Bluetooth, HDMI, 3,5 mm o USB.
 - **Biblioteca:** playlists, artistas, álbumes, podcasts, historial, búsqueda, cola y favoritos.
 - **Clima:** ahora, por hora y a cinco días, con Open-Meteo.
 - **Reloj:** paisaje que cambia con el día, o [tus imágenes y videos](fondos/README.md).
@@ -51,7 +53,8 @@ Es una aplicación web local, sin dependencias ni compilación. Un servidor Node
 | Ruta | Contenido |
 |---|---|
 | `server.mjs`, `api.mjs`, `session.mjs` | Servidor, acciones de Spotify permitidas y sesión cifrada |
-| `weather.mjs`, `bluetooth.mjs`, `pairing.mjs`, `fondos.mjs` | Clima, parlantes, vinculación y fondos |
+| `musica.mjs`, `musica.sh` | Mi música: conexión con MPD e instalador |
+| `weather.mjs`, `bluetooth.mjs`, `salidas.mjs`, `pairing.mjs`, `fondos.mjs` | Clima, parlantes, salidas con cable, vinculación y fondos |
 | `panel/` | Pantallas y controles |
 | `design/` | [Tokens, contrato y diseños](design/README.md) |
 | `fondos/` | [Imágenes y videos del reloj](fondos/README.md) |

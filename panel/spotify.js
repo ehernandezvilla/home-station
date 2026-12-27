@@ -51,6 +51,8 @@ async function start(){
  }
  poll()
 }
+// Los archivos locales no necesitan cuenta ni internet.
+fetch('/music/player').then(r=>{el('#local').hidden=!r.ok}).catch(()=>{})
 async function check(){
  try{
   const r=await fetch('/status')

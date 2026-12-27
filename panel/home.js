@@ -10,6 +10,7 @@ const glyphs={
  rain:[cloudShape,'M8 20l-1 2.500M12.500 20l-1 2.500M17 20l-1 2.500'],
  snow:[cloudShape,'M8 21h.01M12 22.500h.01M16 21h.01'],
  storm:[cloudShape,'M13 14l-2.500 4h3.500L11.500 22.500'],
+ disc:['<circle cx="12" cy="12" r="9.5"/>','<circle cx="12" cy="12" r="2.500"/>','M12 5.500a6.500 6.500 0 0 1 6.500 6.500'],
  clock:['<circle cx="12" cy="12" r="9.5"/>','M12 6.500V12l4 2.500'],
  gear:['M4 7h9M17 7h3M4 17h3M11 17h9','<circle cx="15" cy="7" r="2.200"/>','<circle cx="9" cy="17" r="2.200"/>'],
  house:['M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-5.500h4V20'],
@@ -48,11 +49,11 @@ async function loadWeather(){
 function nowPlaying(root){
  const {item,device:output}=state
  const art=item?.album?.images?.[0]?.url||item?.images?.[0]?.url
- root.querySelector('.h-art').style.backgroundImage=art?.startsWith('https://i.scdn.co/')?'url("'+art+'")':''
+ root.querySelector('.h-art').style.backgroundImage=coverStyle(art)
  const [title,sub]=root.querySelectorAll('.h-text span')
  const name=!output?'':output.id===stationDevice?stationName:output.name
- title.textContent=item?.name||(!updated?'Conectando con Spotify':output?'Elige una canción':'Nada sonando')
- sub.textContent=item?[item.artists?.map(a=>a.name).join(', ')||item.show?.name,name].filter(Boolean).join(' · '):!updated?'Un momento…':output?'Abre Música':'Toca reproducir para escuchar aquí'
+ title.textContent=item?.name||(!updated?(source==='local'?'Mi música':'Conectando con Spotify'):output?'Elige una canción':'Nada sonando')
+ sub.textContent=item?[item.artists?.map(a=>a.name).join(', ')||item.show?.name,name].filter(Boolean).join(' · '):!updated?'Un momento…':output?source==='local'?'Abre Mi música':'Abre Spotify':'Toca reproducir para escuchar aquí'
 }
 function paintHome(){
  const box=q('.home')
@@ -90,7 +91,7 @@ function showHome(view='main'){
  document.body.append(box)
  if(view==='weather')return weatherView(box)
  box.innerHTML='<div class="h-main"><div class="h-hero"><span class="h-date"></span><div class="h-clock"></div><button class="h-auth" hidden></button><button class="h-wx"><span></span><b></b><div><div class="h-label"></div><div class="h-soft"></div></div></button></div><div class="h-apps"></div><div class="h-now"><button class="h-open" aria-label="Abrir música"><div class="h-art"></div><div class="h-text"><span></span><span class="h-soft"></span></div></button><span class="brand" role="img" aria-label="Spotify"></span><button class="h-key h-go"></button><button class="h-key h-next" aria-label="Siguiente">'+glyph(glyphs.next)+'</button></div></div>'
- for(const [name,label,open] of [['music','Música',closeHome],['part','Clima',()=>showHome('weather')],['clock','Reloj',ambient],['gear','Ajustes',settings]]){
+ for(const [name,label,open] of [['music','Spotify',()=>{setSource('spotify');closeHome()}],['disc','Mi música',()=>{setSource('local');closeHome();if(!state.item)localLibrary()}],['part','Clima',()=>showHome('weather')],['clock','Reloj',ambient],['gear','Ajustes',settings]]){
   const b=document.createElement('button')
   b.innerHTML=glyph(glyphs[name])+'<span>'+label+'</span>'
   b.onclick=open
@@ -98,6 +99,7 @@ function showHome(view='main'){
  }
  box.querySelector('.h-wx').onclick=()=>showHome('weather')
  box.querySelector('.h-open').onclick=closeHome
+ dressSource()
  box.querySelector('.h-auth').onclick=()=>location.assign('/spotify?renovar=1')
  box.querySelector('.h-go').onclick=()=>command(playing?'pause':'play')
  box.querySelector('.h-next').onclick=()=>command('next')
@@ -207,6 +209,7 @@ function ambient(){
  view.setAttribute('aria-label','Reloj. Toca para volver')
  view.innerHTML='<svg class="scene" viewBox="0 0 800 480" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset=".75" stop-color="var(--s2)"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h800v480H0z"/><circle fill="var(--sun)"/><path fill="var(--m1)" d="M0 268 70 226l52 26 88-66 64 48 58-28 84 58 74-50 70 32 92-74 66 52 82-42v230H0Z"/><path fill="#fff" opacity=".8" d="m210 186-30 23 18 5 12-9 14 12 14-6ZM652 172l-34 27 20 3 14-11 16 14 16-7Z"/><path fill="var(--m2)" d="M0 322c90-52 160-44 238-14 92-40 176-30 250 4 90-48 210-44 312-4v172H0Z"/><path fill="var(--city)" d="'+skyline+'"/><path stroke="var(--win)" stroke-width="4" stroke-dasharray="4 13" d="M98 326h12M98 342h12M228 320h20M346 280h12M346 300h12M346 320h12M480 312h16M622 320h18M730 330h16"/></svg><div class="s-top"><div><span class="h-date"></span><div class="h-clock"></div></div><div class="s-wx"><b></b><div></div><div></div></div></div><div class="s-foot"><div class="h-art"></div><div class="h-text"><span></span><span></span></div><span class="brand" role="img" aria-label="Spotify"></span><span class="s-hint">Toca para volver</span></div>'
  document.body.append(view)
+ dressSource()
  dress(view)
  function update(){
   const w=weatherNow,part=phase()

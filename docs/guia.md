@@ -78,7 +78,7 @@ Las sesiones autorizadas antes de estas funciones deben vincularse una vez más.
 
 ## Inicio, clima y reposo
 
-El panel conectado abre en Inicio, con hora, clima, música en curso y accesos a Música, Clima, Reloj y Ajustes. Es una capa sobre el reproductor, por lo que la música no se corta al cambiar de pantalla. Desde el reproductor se vuelve con el botón de la casa, que reemplaza al engranaje. Ajustes está en Inicio.
+El panel conectado abre en Inicio, con hora, clima, música en curso y accesos a Spotify, Mi música, Clima, Reloj y Ajustes. Es una capa sobre el reproductor, por lo que la música no se corta al cambiar de pantalla. Desde el reproductor se vuelve con el botón de la casa, que reemplaza al engranaje. Ajustes está en Inicio.
 
 El reposo muestra un paisaje de Santiago que cambia con el amanecer, el atardecer y las nubes. Se activa desde Reloj o tras la inactividad definida en Ajustes, donde Nunca es el valor inicial.
 
@@ -88,13 +88,39 @@ El reloj también admite imágenes y videos propios. Ver [fondos](../fondos/READ
 
 En Ajustes se configuran el teclado en pantalla y el reloj tras 1, 5 o 15 minutos de inactividad. El reloj se cierra con un toque y no apaga la retroiluminación.
 
+## Mi música
+
+Reproduce archivos de la Pi, sin internet ni cuenta de Spotify. El motor es [MPD](https://www.musicpd.org), un programa libre que se instala aparte. En la Pi:
+
+```bash
+cd ~/home-station
+bash musica.sh
+```
+
+El instalador usa `~/Music`. Para otra carpeta, por ejemplo en un disco USB, ejecutar `bash musica.sh /ruta/completa`. MPD corre como servicio del usuario y solo atiende por un socket local. Tras reiniciar la Pi, la música queda en pausa.
+
+Orden de las carpetas:
+
+```
+Music/Artista/Álbum/01 Canción.flac
+Music/Playlists/Para cocinar/Canción.mp3
+```
+
+Las carpetas definen artista, álbum y playlist. El título y el número de pista salen de las etiquetas del archivo o, si faltan, de su nombre. La carátula sale de `cover.jpg` o `cover.png` en la carpeta del álbum, o de la que traiga el archivo.
+
+Para copiar desde Windows, arrastrar carpetas de artistas o de playlists sobre `agregar-musica.cmd`. Usa el mismo `pi-host.txt` y la misma clave que [Vincular desde otro equipo](#vincular-desde-otro-equipo). También sirve una memoria USB. Los archivos nuevos aparecen solos. Si la carpeta está en un disco de red, tocar ↻ en la biblioteca.
+
+Las colas de Spotify y Mi música son independientes. Al reproducir en una, la otra se pausa si sonaba en la Pi. Lo que suene en otro equipo, como un Echo, no se toca. Sin cuenta o sin sesión, /spotify muestra Usar Mi música.
+
 ## Audio en la Pi y Bluetooth
 
 Tocar el dispositivo en la parte superior abre Salida de audio. Esta Raspberry reproduce en la propia Pi mediante Spotify Web Playback SDK, que requiere Premium, el permiso streaming y Widevine en Chromium. Si no hay otra salida activa, por ejemplo tras reiniciar, basta con tocar reproducir o elegir una canción para activarla.
 
-Para vincular un parlante, ponerlo en modo emparejamiento y usar Bluetooth → Buscar parlantes → Vincular. El emparejamiento se conserva al reiniciar. La reconexión se hace desde el mismo menú, con Conectar.
+Para vincular un parlante, ponerlo en modo emparejamiento y usar Parlantes → Buscar parlantes → Vincular. El emparejamiento se conserva al reiniciar. La reconexión se hace desde el mismo menú, con Conectar.
 
 Si hay un parlante vinculado pero desconectado, al reproducir en la Pi se ofrece conectarlo o continuar sin Bluetooth. La comprobación ocurre al reproducir, cambiar de canción o elegir música, y cada 5 segundos mientras suena en la Pi. Si el parlante se desconecta a mitad de una canción, se pausa y se ofrece lo mismo.
+
+Para usar HDMI, la salida de 3,5 mm o un DAC USB, tocar el dispositivo y luego Parlantes. Vale para Spotify en la Pi y para Mi música. Al elegir una salida con cable, el panel deja de pedir el parlante Bluetooth hasta que se vuelva a conectar uno.
 
 ## Vincular desde otro equipo
 

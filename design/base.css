@@ -10,6 +10,10 @@ svg.ic.line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;st
 #like[aria-pressed=false] svg{fill:none;stroke:currentColor;stroke-width:1.6}
 /* Marca: Spotify pide su logo junto a portadas y títulos. Monocromo, 70px como mínimo. */
 .brand{display:inline-block;flex:none;width:88px;height:24px;background:url(assets/spotify-logo.svg) left center/contain no-repeat}
+/* Con archivos locales no corresponde el logo de Spotify. */
+.is-local .brand{width:auto;min-width:88px;background:none;font:700 16px/24px var(--font);white-space:nowrap}
+.is-local .brand::before{content:'Mi música'}
+.is-local #like,.is-local #add{visibility:hidden}
 dialog{background:var(--base);color:var(--ink);border:0;padding:20px;border-radius:var(--radius)}
 /* Botón de diseño: relleno para distinguirlo del encabezado, con zona táctil hasta la esquina. */
 .live .theme{position:relative;z-index:1;flex:none;white-space:nowrap}

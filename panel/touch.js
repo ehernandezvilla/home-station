@@ -123,5 +123,5 @@ function connection(text){
  bar.textContent=text
 }
 window.addEventListener('online',()=>{if(live)sync()})
-window.addEventListener('offline',()=>{if(live)connection('Sin red · Reconectando…')})
+window.addEventListener('offline',()=>{if(live&&source==='spotify')connection('Sin red · Reconectando…')})
 

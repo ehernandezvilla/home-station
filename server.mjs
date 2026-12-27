@@ -1,5 +1,7 @@
 import {weather} from './weather.mjs'
 import {list,deliver} from './fondos.mjs'
+import {music,cover} from './musica.mjs'
+import {outputs} from './salidas.mjs'
 import {bluetooth} from './bluetooth.mjs'
 import {pairing} from './pairing.mjs'
 ﻿import {save,restore,forget,extend,deadline} from './session.mjs'
@@ -12,7 +14,7 @@ const origin='http://127.0.0.1:8787'
 const random=()=>randomBytes(32).toString('base64url')
 const config=()=>parseEnv(readFileSync(new URL('.env',import.meta.url),'utf8'))
 const files={'/index.html':'index.html','/':'index.html','/spotify':'panel/spotify.html'}
-for(const name of ['home.js','home.css','controls.css','audio.js','touch.css','touch.js','library.css','library.js','live.js','player.js','demo.js','spotify.js'])files['/panel/'+name]='panel/'+name
+for(const name of ['home.js','home.css','controls.css','audio.js','touch.css','touch.js','library.css','library.js','live.js','local.js','player.js','demo.js','spotify.js'])files['/panel/'+name]='panel/'+name
 // Only names found on disk at startup are served.
 const design=dir=>readdirSync(new URL('design/'+dir,import.meta.url))
 const publish=path=>{files['/design/'+path]='design/'+path}
@@ -72,6 +74,23 @@ createServer(async(req,res)=>{
   if(!deliver(name,req,res))send(404)
   return
  }
+ if(path==='/music/cover'){
+  if(req.method!=='GET')return send(405)
+  const image=await cover(p.get('v')||'').catch(()=>null)
+  if(!image)return send(404)
+  res.writeHead(200,{'Content-Type':image.type,'Content-Length':image.data.length,'Cache-Control':'private, max-age=600','X-Content-Type-Options':'nosniff'})
+  return res.end(image.data)
+ }
+ if(path.startsWith('/music/')){
+  if(req.method!=='GET'&&req.headers.origin!==origin)return send(403)
+  try{return send(200,JSON.stringify(await music(path.slice(7),req.method,p)),'application/json')}
+  catch(e){return send(e.status||500,'Mi música no disponible')}
+ }
+ if(path.startsWith('/output/')){
+  if(req.method!=='POST'||req.headers.origin!==origin)return send(403)
+  if(process.platform!=='linux')return send(404)
+  return send(200,JSON.stringify(await outputs(path.slice(8),p.get('id'))),'application/json')
+ }
  if(path==='/weather'){
   if(req.method!=='GET')return send(405)
   return send(200,JSON.stringify(await weather()),'application/json')
@@ -81,8 +100,9 @@ createServer(async(req,res)=>{
  if(s)sessions.set(key,s)
  if(path.startsWith('/pair/'))return handlePair(path,req,res,send)
  if(path.startsWith('/bluetooth/')||path==='/audio-token'){
-  if(req.method!=='POST'||req.headers.origin!==origin||!s?.refresh||s.until<Date.now())return send(403)
+  if(req.method!=='POST'||req.headers.origin!==origin)return send(403)
   if(path==='/audio-token'){
+   if(!s?.refresh||s.until<Date.now())return send(403)
    await renew(key,s)
    if(!s.scope?.split(' ').includes('streaming'))return send(403)
    return send(200,JSON.stringify({access:s.access}),'application/json')

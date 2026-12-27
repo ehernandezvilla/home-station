@@ -3,8 +3,10 @@ const stationName=/Linux/.test(navigator.platform)?'Esta Raspberry':'Este equipo
 let withoutSpeaker=false
 // Only blocks when a paired speaker exists but is offline.
 async function speakerMissing(action,value,device){
+ if(prefs.wired)return false
+ if(source==='local'){if(!live||!['play','next','previous','pick','jump'].includes(action))return false}
  const starts=['play','next','previous',...starters].includes(action)&&(device||state.device?.id)===stationDevice
- if(!stationDevice||!(starts||(['transfer','start'].includes(action)&&value===stationDevice)))return false
+ if(source!=='local'&&(!stationDevice||!(starts||(['transfer','start'].includes(action)&&value===stationDevice))))return false
  try{
   const r=await fetch('/bluetooth/list',{method:'POST',signal:AbortSignal.timeout(4000)})
   if(!r.ok)return false
@@ -15,13 +17,13 @@ async function speakerMissing(action,value,device){
 }
 function askSpeaker(resume,text){
  q('dialog').close()
- devicesMenu()
+ devicesMenu(true)
  bluetoothMenu(q('dialog'),resume,text)
 }
 let watching=false
 async function watchSpeaker(){
- const idle=()=>document.hidden||pending||!playing||q('dialog').open||!stationDevice||state.device?.id!==stationDevice
- if(watching||withoutSpeaker||idle())return
+ const idle=()=>document.hidden||pending||!playing||q('dialog').open||source!=='local'&&(!stationDevice||state.device?.id!==stationDevice)
+ if(watching||withoutSpeaker||prefs.wired||idle())return
  watching=true
  try{
   if(!await speakerMissing('play')||idle())return
@@ -87,6 +89,12 @@ async function stationAudio(dialog,run=id=>command('transfer',id)){
     grace=setTimeout(()=>fail(text),6000)
    })
   }
+  // Si la música parte desde el celular, también se detienen los archivos locales.
+  player.addListener('player_state_changed',now=>{
+   if(!now||now.paused)return
+   if(source==='local'){if(playing)command('pause')}
+   else hush()
+  })
   player.addListener('autoplay_failed',()=>notice('Pulsa reproducir para iniciar el audio.'))
   if(!await player.connect())fail('No se pudo registrar Home Station en Spotify Connect.')
  }catch(e){
@@ -99,10 +107,12 @@ async function stationAudio(dialog,run=id=>command('transfer',id)){
  }
 }
 function bluetoothMenu(dialog,resume,text='El parlante no está conectado. Enciéndelo y conéctalo para reproducir.'){
- dialog.querySelector('.outputs-head span').textContent='Bluetooth'
+ dialog.querySelector('.outputs-head span').textContent=source==='local'?'Salida de audio':'Parlantes'
+ dialog.classList.add('wide')
  const back=dialog.querySelector('.account')
  back.textContent='Volver'
  back.onclick=()=>{dialog.close();devicesMenu()}
+ back.hidden=source==='local'
  const list=dialog.querySelector('.outputs-list')
  list.replaceChildren()
  const message=document.createElement('div')
@@ -111,10 +121,30 @@ function bluetoothMenu(dialog,resume,text='El parlante no está conectado. Enci�
   const b=document.createElement('button')
   b.textContent=label;b.onclick=fn;list.append(b)
  }
+ // Salidas con cable. Al elegir una, el panel deja de pedir el parlante Bluetooth.
+ async function wired(){
+  try{
+   const r=await fetch('/output/list',{method:'POST',signal:AbortSignal.timeout(9000)})
+   if(!r.ok)return
+   for(const s of (await r.json()).outputs){
+    button((prefs.wired===s.name&&s.current?'✓ En uso · ':'Usar · ')+s.label,async()=>{
+     message.textContent='Cambiando la salida…'
+     const r=await fetch('/output/use?id='+encodeURIComponent(s.name),{method:'POST'}).catch(()=>null)
+     const data=r?.ok?await r.json():{}
+     if(!data.outputs?.some(o=>o.name===s.name&&o.current))return message.textContent=data.message||'No se pudo cambiar la salida.'
+     prefs.wired=s.name;remember()
+     if(resume){dialog.close();return resume()}
+     await run('list')
+     message.textContent=data.message
+    })
+   }
+  }catch{}
+ }
  async function run(action,id=''){
   list.replaceChildren(message)
   message.textContent=action==='scan'?'Buscando durante 8 segundos…':'Consultando Bluetooth…'
   try{
+   if(action==='connect'){prefs.wired=null;remember()}
    const r=await fetch('/bluetooth/'+action+'?id='+encodeURIComponent(id),{method:'POST'})
    if(!r.ok)throw Error()
    const {devices=[],message:result}=await r.json()
@@ -126,9 +156,10 @@ function bluetoothMenu(dialog,resume,text='El parlante no está conectado. Enci�
     if(d.connected)button('Desconectar · '+d.name,()=>run('disconnect',d.id))
    }
   }catch{message.textContent='Bluetooth disponible en la Raspberry.'}
+  await wired()
   button('Buscar parlantes',()=>run('scan'))
   if(resume)button('Reproducir sin Bluetooth',()=>{withoutSpeaker=true;dialog.close();resume()})
-  else button('Reproducir en '+stationName.toLowerCase(),()=>stationAudio(dialog))
+  else if(source==='spotify')button('Reproducir en '+stationName.toLowerCase(),()=>stationAudio(dialog))
  }
  run('list')
 }

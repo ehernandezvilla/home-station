@@ -1,6 +1,7 @@
 const params=new URLSearchParams(location.search)
 const live=location.protocol!=='file:'&&!params.has('demo')
 let state={},catalog=[],currentUri,updated=0,waitUntil=0,refreshing=false,pending=false
+let source='spotify',chosen=false
 let playing=false,volume=0,lastVolume=65,upNext=[],itemUri,account=null
 const likes=new Set()
 const starters=['track','playlist','position','albumtrack','tracks','episode']
@@ -18,6 +19,7 @@ function notice(message){
  el.timer=setTimeout(()=>el.remove(),5000)
 }
 async function api(action,value='',method='GET',device=''){
+ if(source==='local'&&localActions.has(action))return localApi(action,value,method)
  if(!live)return demoApi(action,value,method)
  if(Date.now()<waitUntil)throw Error('Pausa temporal de Spotify')
  const r=await fetch('/api/'+action+'?v='+encodeURIComponent(value)+(device?'&d='+encodeURIComponent(device):''),{method})
@@ -50,7 +52,7 @@ function observed(action,value,before,after){
  }
 }
 // La pantalla cambia al tocar. Spotify confirma después y, si no, sync() la corrige.
-const kinds={play:'play',pause:'play',save:'like',remove:'like',next:'skip',previous:'skip',transfer:'output',start:'output'}
+const kinds={play:'play',pause:'play',save:'like',remove:'like',next:'skip',previous:'skip',transfer:'output',start:'output',pick:'start',jump:'start'}
 const kind=action=>kinds[action]||(starters.includes(action)?'start':action)
 const fields={play:'is_playing',pause:'is_playing',volume:'device',shuffle:'shuffle_state',repeat:'repeat_state',seek:'progress_ms'}
 const hopes=new Map()
@@ -88,6 +90,7 @@ async function command(action,value,device){
  if(!device&&updated&&!state.device&&['play',...starters].includes(action)){
   return startHere(id=>action==='play'?command('start',id):command(action,value,id))
  }
+ if(source==='local'&&action==='play'&&updated&&!state.item)return library()
  const group=kind(action),job={action,value,device,undo:expect(action,value)}
  // De cada tipo vale el último toque; siguiente y anterior se acumulan.
  if(group!=='skip')queued=queued.filter(j=>kind(j.action)!==group||j.done())
@@ -103,14 +106,17 @@ async function run(job){
  job.done?.()
  const next=queued.shift()
  if(next)run(next)
- else later(450)
+ else later(source==='local'?80:450)
 }
 async function send({action,value,device,undo}){
- const group=kind(action),before=state
+ const group=kind(action),before=state,from=source
  if(await speakerMissing(action,value,device)){
+  if(from!==source)return
   undo();display()
   return askSpeaker(()=>command(action,value,device))
  }
+ if(from!==source)return
+ if(source==='local'?action!=='pause'&&['play','skip','start'].includes(group):value===stationDevice||(device||state.device?.id)===stationDevice&&['play','skip','start'].includes(group)&&action!=='pause')hush()
  if(['skip','start','output'].includes(group))hopes.delete('seek')
  if(!['like','enqueue','addto'].includes(group))hopes.set(group,{action,value,before,at:Date.now(),until:Date.now()+5000})
  try{
@@ -118,6 +124,7 @@ async function send({action,value,device,undo}){
   // Spotify can take a moment to report a new output.
   if(device||action==='start')setTimeout(sync,1800)
  }catch(e){
+  if(from!==source)return
   // The local player can vanish while its id is remembered: create it again, once.
   const here=action==='start'||action==='transfer'?value:device||(['play',...starters].includes(action)&&state.device?.id)
   if(e.status===404&&stationDevice&&here===stationDevice&&Date.now()-revived>30000){
@@ -159,6 +166,7 @@ function tickLive(){
  if(time)time.textContent=hhmm()
  skins[theme].tick?.(t,duration)
 }
+const coverStyle=image=>image?.startsWith('https://i.scdn.co/')?'url("'+image+'")':live&&image?.startsWith('/music/cover?')?'url("'+image+'"),url("design/assets/landscape.svg")':''
 function display(){
  const {item,device:output}=state,no=state.actions?.disallows||{},connected=!!updated
  const artist=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||(!connected?'Un momento…':output?'Abre Playlists o Buscar':'Toca reproducir para escuchar aquí')
@@ -191,10 +199,10 @@ function display(){
   mute.setAttribute('aria-label',volume?'Silenciar':'Restaurar volumen')
  }
  const image=item?.album?.images?.[0]?.url||item?.images?.[0]?.url
- if(q('.art'))q('.art').style.backgroundImage=image?.startsWith('https://i.scdn.co/')?'url("'+image+'")':''
+ if(q('.art'))q('.art').style.backgroundImage=coverStyle(image)
  if(!skins[theme].ownPlay)put(q('#play'),icon(playing?'pause':'play'))
  updateModes()
- skins[theme].paint?.({title,artist,playing,liked,connected,output,image,lists:catalog,context:state.context?.uri,next:upNext})
+ skins[theme].paint?.({title,artist,playing,liked,connected,output,image,lists:source==='local'?localCatalog:catalog,context:state.context?.uri,next:upNext})
  tickLive()
  paintHome()
 }
@@ -214,13 +222,14 @@ async function loadAccount(){
 const granted=scope=>!account?.scope||account.scope.split(' ').includes(scope)
 const daysLeft=()=>account?.until?Math.ceil((account.until-Date.now())/86400000):Infinity
 async function sync(){
- if(pending||Date.now()<waitUntil)return
+ if(pending||!chosen||source==='spotify'&&Date.now()<waitUntil)return
  if(refreshing){again=true;return}
  refreshing=true
  let unseen=false
+ const from=source
  try{
  let data=await api('player')
- if(pending)return
+ if(pending||from!==source)return
  // Spotify puede tardar en reflejar una orden: se mantiene lo esperado y se vuelve a consultar.
  for(const [group,hope] of hopes){
   const {action,before,at,until}=hope
@@ -247,14 +256,14 @@ async function sync(){
  display()
  }
  if(moved)loadQueue()
- }catch(e){connection(e.quota?e.message:'Reconectando · Toca para reintentar')}
+ }catch(e){if(from===source)connection(from==='local'?e.message+' · Toca para reintentar':e.quota?e.message:'Reconectando · Toca para reintentar')}
  finally{
   refreshing=false
   if(again||unseen)later(again?50:1000)
   again=false
  }
 }
-async function devicesMenu(){
+async function devicesMenu(asking){
  const dialog=q('dialog')
  if(dialog.open)return
  dialog.className='outputs'
@@ -262,8 +271,13 @@ async function devicesMenu(){
  dialog.innerHTML='<div class="outputs-head"><span>Salida de audio</span><button class="account">Cuenta Spotify</button><button class="dismiss">Cerrar</button></div><div class="outputs-list">Buscando dispositivos…</div>'
  const list=dialog.querySelector('.outputs-list')
  dialog.querySelector('.dismiss').onclick=()=>dialog.close()
- dialog.querySelector('.account').textContent='Bluetooth'
+ dialog.querySelector('.account').textContent='Parlantes'
  dialog.querySelector('.account').onclick=()=>bluetoothMenu(dialog)
+ if(source==='local'){
+  dialog.showModal()
+  if(!asking)bluetoothMenu(dialog)
+  return
+ }
  const account=document.createElement('button')
  account.innerHTML='<span>Cuenta Spotify</span><small></small>'
  account.onclick=()=>location.assign('/spotify')
@@ -288,7 +302,7 @@ async function devicesMenu(){
  dialog.showModal()
  try{
   const entries=(await api('player/devices')).devices.filter(d=>d.id&&!d.is_restricted&&d.id!==stationDevice)
-  if(!list.isConnected||!dialog.open||dialog.querySelector('.account').textContent!=='Bluetooth'||!status.isConnected)return
+  if(!list.isConnected||!dialog.open||dialog.querySelector('.account').textContent!=='Parlantes'||!status.isConnected)return
   status.remove()
   account.querySelector('small').textContent='✓ Vinculada'
   for(const entry of entries){
@@ -331,13 +345,13 @@ function bindLive(){
  const on=(s,fn)=>{const el=q(s);if(el)el.onclick=fn}
  on('.theme',skinMenu)
  on('.find-music',()=>library(null,true))
- on('.gear',()=>showHome())
+ on('.gear',()=>{showSounding();showHome()})
  on('#back',()=>command('previous'))
  on('#forward',()=>command('next'))
  on('#play',()=>command(playing?'pause':'play'))
  on('#like',()=>command(likes.has(currentUri)?'remove':'save',currentUri))
  on('#add',()=>library(null,false,{add:state.item}))
- on('#device',devicesMenu)
+ on('#device',()=>devicesMenu())
  on('#lists',()=>library())
  on('.upnext',()=>library(null,false,{queue:true}))
  on('#queue',()=>library(null,false,{queue:true}))
@@ -357,11 +371,23 @@ function bindLive(){
  loadQueue()
  if(homeView)showHome(homeView)
 }
+// Al abrir manda lo que suena. /?local evita Spotify, para usar la pantalla sin cuenta.
+async function chooseSource(){
+ let last
+ try{last=localStorage.getItem('station.source')}catch{}
+ if(!live&&!params.has('local'))return
+ const now=await music('player').catch(()=>null)
+ if(params.has('local')||now?.is_playing||now&&last==='local'){source='local';dressSource();display()}
+}
 function startLive(){
  loadWeather()
  loadAccount()
- connection('Conectando con Spotify…')
- sync().then(()=>playlists()).catch(e=>notice(e.message))
+ chooseSource().then(()=>{
+  chosen=true
+  if(source==='spotify')connection('Conectando con Spotify…')
+  return sync()
+ }).then(()=>source==='local'?loadLocalCatalog():playlists()).catch(e=>notice(e.message))
+ setInterval(()=>{if(!document.hidden&&source==='local')sync()},1500)
  setInterval(()=>{if(!document.hidden)sync()},6000)
  setInterval(tickLive,1000)
  // Animación de los diseños: lenta y solo cuando se ve, para no ocupar la Pi.

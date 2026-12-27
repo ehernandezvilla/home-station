@@ -5,7 +5,7 @@ if(!Object.hasOwn(skins,theme))theme='pulso'
 const names={'.theme':'Elegir diseño','.gear':'Inicio','#device':'Cambiar dispositivo','#like':'Favorito','#add':'Agregar a una playlist','#seek':'Posición','#back':'Anterior','#forward':'Siguiente','#lists':'Playlists','#queue':'Cola','#vol':'Volumen','#minus':'Bajar volumen','#plus':'Subir volumen'}
 function mount(){
  document.querySelectorAll('link[data-skin]').forEach(link=>link.media=link.dataset.skin===theme?'all':'not all')
- document.body.className=theme+' live'
+ document.body.className=theme+' live'+(source==='local'?' is-local':'')
  // El SDK de Spotify reproduce desde un iframe del body: quitarlo corta la música.
  for(const el of [...document.body.children])if(el.tagName!=='IFRAME')el.remove()
  document.body.insertAdjacentHTML('afterbegin',skins[theme].html+'<dialog></dialog>')
@@ -13,6 +13,7 @@ function mount(){
  for(const [s,label] of Object.entries(names))q(s)?.setAttribute('aria-label',label)
  skins[theme].mount?.()
  bindLive()
+ dressSource()
 }
 function setSkin(name){
  if(name===theme)return

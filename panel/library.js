@@ -40,6 +40,7 @@ async function loadCatalog(){
  display()
 }
 function library(first,searchMode=false,view){
+ if(source==='local')return localLibrary(first,searchMode,view)
  const box=document.createElement('div')
  box.className='library'
  box.setAttribute('role','dialog')

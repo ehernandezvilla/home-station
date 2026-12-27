@@ -30,3 +30,21 @@ async function demoApi(action,value='',method='GET'){
   liked:()=>[demo.liked.has(value)],search:()=>({tracks:page(demoSongs),artists:page([artist]),playlists:page(demoLists)})
  }[action]()
 }
+// Archivos locales de ejemplo para /?demo.
+const demoFiles=[['Marea','Costa Norte','Primera luz'],['Faro','Costa Norte','Primera luz'],['Sal','Costa Norte','Invierno'],['Ruta 5','Los Cables','En vivo'],['Garage','Los Cables','En vivo'],['Lluvia','Ana Prado','Demos']].map(([name,artist,album],i)=>({uri:'local:'+artist+'/'+album+'/'+name+'.flac',id:i,name,duration_ms:200000+i*7000,artists:[{name:artist}],album:{name:album,images:[]}}))
+async function demoMusic(action,p,method){
+ const label={next:'next',previous:'previous',play:'play',pause:'pause',seek:'seek',volume:'volume',shuffle:'shuffle',repeat:'repeat'}[action]
+ if(method==='POST'){
+  if(label)return demoApi(label,p.v,'POST')
+  if(action==='pick'||action==='jump'){demo.uri=action==='jump'?Number(p.v):JSON.parse(p.v).index||0;demo.at=Date.now();demo.playing=true}
+  return {}
+ }
+ if(action==='player')return {...await demoApi('player'),context:null,item:demoFiles[demo.uri]}
+ if(action==='queue')return {currently_playing:demoFiles[demo.uri],queue:demoFiles.slice(demo.uri+1)}
+ const {kind,key='',at=0}=p,groups=new Map()
+ const name=t=>kind==='artists'?t.artists[0].name:t.album.name
+ const inside=demoFiles.filter(t=>kind==='songs'||kind==='lists'||kind==='artists'||(kind==='albums'?!key||t.artists[0].name===key:kind==='search'?JSON.stringify(t).toLowerCase().includes(key.toLowerCase()):[t.album.name,'Para cocinar'].includes(key)))
+ if(['artists','albums','lists'].includes(kind))for(const t of inside){const k=kind==='lists'?'Para cocinar':name(t),g=groups.get(k)||{key:k,name:k,artist:t.artists[0].name,count:0};g.count++;groups.set(k,g)}
+ const all=groups.size?[...groups.values()]:inside,size=groups.size?6:4
+ return {total:all.length,songs:demoFiles.length,items:all.slice(+at,+at+size)}
+}
