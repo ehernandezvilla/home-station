@@ -1,0 +1,43 @@
+﻿export const scopes='streaming user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-library-read user-library-modify'
+export function endpoint(action,value,method){
+ const v=encodeURIComponent(value||'')
+ if(method==='GET'){
+ if(action==='player'||action==='player/devices')return [action]
+ if(action==='playlists'&&/^\d{1,5}$/.test(value))return ['playlists?limit=50&offset='+v]
+ if(action==='search'){
+  const match=/^(track|playlist|artist):(\d{1,3}):(.{1,160})$/u.exec(value)
+  if(!match||Number(match[2])>994||!match[3].trim())return
+  return ['search?'+new URLSearchParams({type:match[1],offset:match[2],limit:6,q:match[3]})]
+ }
+ if(action==='items'&&/^[a-zA-Z0-9]+:\d{1,6}$/.test(value)){
+  const [id,offset]=value.split(':')
+  return ['playlists/'+id+'/items?limit=40&offset='+offset]
+ }
+ if(action==='liked'&&/^spotify:track:\w+$/.test(value))return ['library/contains?uris='+v]
+ }
+ if(method!=='POST')return
+ if(action==='shuffle'&&['true','false'].includes(value))return ['player/shuffle?state='+value,'PUT']
+ if(['next','previous'].includes(action))return ['player/'+action,'POST']
+ if(['play','pause'].includes(action))return ['player/'+action,'PUT']
+ if(action==='volume'&&/^\d{1,3}$/.test(value)&&+value<=100)return ['player/volume?volume_percent='+v,'PUT']
+ if(action==='seek'&&/^\d{1,9}$/.test(value))return ['player/seek?position_ms='+v,'PUT']
+ if(action==='track'&&/^spotify:track:[a-zA-Z0-9]+$/.test(value))return ['player/play','PUT',{uris:[value]}]
+ if(action==='position'&&/^[a-zA-Z0-9]+:\d{1,6}$/.test(value)){
+  const [id,index]=value.split(':')
+  return ['player/play','PUT',{context_uri:'spotify:playlist:'+id,offset:{position:Number(index)}}]
+ }
+ if(action==='playlist'&&/^spotify:playlist:\w+$/.test(value))return ['player/play','PUT',{context_uri:value}]
+ if(action==='transfer'&&value&&value.length<256)return ['player','PUT',{device_ids:[value]}]
+ if(['save','remove'].includes(action)&&/^spotify:track:\w+$/.test(value))return ['library?uris='+v,action==='save'?'PUT':'DELETE']
+}
+export async function request(s,[path,method='GET',body]){
+ const root=(path.startsWith('playlists/')||path.startsWith('search?'))?'https://api.spotify.com/v1/':'https://api.spotify.com/v1/me/'
+ const r=await fetch(root+path,{method,headers:{Authorization:'Bearer '+s.access,...(body?{'Content-Type':'application/json'}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)})
+ if(r.status===429)s.retry=Date.now()+1000*(Number(r.headers.get('retry-after'))||30)
+ if(!r.ok)return {error:r.status}
+ if(method!=='GET'){await r.body?.cancel().catch(()=>{});return {}}
+ const text=await r.text()
+ return text?JSON.parse(text):{}
+}
+
+

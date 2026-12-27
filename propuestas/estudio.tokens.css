@@ -1,0 +1,6 @@
+﻿:root{
+ --base:#efe9dc; --panel:#ded7c8; --ink:#242521; --muted:#5d594e;
+ --accent:#ff5c29; --active:#201f1c; --rail:#b7af9f;
+ --radius:8px; --gap:12px; --edge:24px; --title:46px; --label:18px;
+ --font:Arial,sans-serif; --touch:56px; --primary:76px;
+}

@@ -1,0 +1,32 @@
+﻿*{box-sizing:border-box}body{margin:0 auto;width:800px;height:480px;display:grid;grid-template-columns:540px 260px;background:var(--ink);color:var(--paper);font-family:Arial,sans-serif;user-select:none}
+main{background:var(--blue);display:grid;grid-template-rows:76px 180px 128px var(--key)}
+header,footer,aside div,#timeline{display:flex;align-items:center}
+header{padding-left:var(--gutter);border-bottom:var(--rule) solid}
+b{font-size:28px;letter-spacing:-1px;margin-right:auto}
+button{cursor:pointer;color:inherit;border:0;background:none;font:var(--mono);height:100%;touch-action:manipulation}
+button:active{opacity:.65}
+#star{font:40px Arial;width:76px}
+section{padding:26px var(--gutter) 0}
+small,h2,time,output{font:var(--mono)}
+small{color:var(--acid)}
+h1{font-size:var(--display);letter-spacing:-5px;margin:4px 0;line-height:1}
+strong{font-size:24px}
+#timeline{position:relative;margin:0 var(--gutter);align-items:end;justify-content:space-between;padding-bottom:15px}
+#timeline div{display:flex;align-items:center;gap:3px;position:absolute;inset:0 0 38px}
+i{flex:1;background:var(--paper);opacity:.48}
+i.on{background:var(--acid);opacity:1}
+input{position:absolute;inset:0 0 38px;width:100%;opacity:0;cursor:pointer}
+footer{background:var(--acid);color:var(--ink)}
+footer button{width:110px;font:bold 24px Arial}
+#go{flex:1;border-inline:var(--rule) solid;font-size:21px}
+aside{display:grid;grid-template-rows:76px 1fr var(--key)}
+h2{margin:auto var(--gutter);letter-spacing:2px}
+nav{display:grid;grid-template-rows:repeat(3,1fr)}
+nav button{padding-left:var(--gutter);border-top:1px solid #48484e;text-align:left;font:bold 25px Arial}
+nav span{display:block;font:var(--mono);margin-bottom:5px}
+[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+aside div{border-top:1px solid #48484e;justify-content:space-around}
+aside div button{width:75px;font-size:32px}
+dialog{background:var(--ink);color:white;padding:0;border:2px solid}
+form button{display:block;width:300px;height:70px;border-bottom:1px solid}
+dialog::backdrop{background:#0009}

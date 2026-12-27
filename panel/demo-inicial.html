@@ -1,0 +1,127 @@
+﻿<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa · Control musical</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101412;color:#faf9ef;font:16px system-ui;user-select:none}
+main{max-width:1100px;margin:auto;padding:2.6vmin 4vmin;display:grid;gap:2.6vmin;min-height:100dvh;grid-template-rows:auto 1fr auto auto}
+header,footer,section,nav,button{display:flex;align-items:center;gap:14px}header,footer{justify-content:space-between}
+header{font-size:20px;font-weight:650}small{color:#b9c5bc;font-size:14px}time{font-variant-numeric:tabular-nums}
+section{background:#202b25;border-radius:24px;padding:4vmin;gap:5vmin}
+#cover{width:min(38vmin,32vw);aspect-ratio:1;border-radius:14px;flex:none}
+article{flex:1}h1{font-size:clamp(25px,6vmin,46px);margin:4px 0}p{margin:0;color:#ccd5cd}
+button{background:#29312e;color:inherit;font:600 18px system-ui;border:0;cursor:pointer;justify-content:center;min-height:52px;border-radius:18px;touch-action:manipulation}
+button:active{transform:scale(.96)}button:focus-visible{outline:3px solid white}
+nav{margin-top:3vmin}nav button{width:56px;border-radius:50%;height:56px}#play{background:#abf3bf;color:#102119;width:68px;height:68px;font-size:26px}
+aside{display:grid;grid-template-columns:repeat(3,1fr);gap:2vmin}aside button{height:max(70px,18vmin);justify-content:start;padding:12px;gap:10px}aside i{width:11vmin;aspect-ratio:1;border-radius:10px;flex:none}
+[aria-pressed=true]{box-shadow:inset 0 0 0 2px #abf3bf}
+.a{background:radial-gradient(circle at 65% 32%,#ffedac 0 14%,transparent 14.5%),linear-gradient(155deg,transparent 54%,#602932 54.5%),linear-gradient(30deg,#ce503f 42%,#ff9864 42.5%)}
+.b{background:repeating-radial-gradient(circle at 95% 95%,#b5dfff 0 8%,#3444a1 8.5% 16%)}
+.c{background:radial-gradient(ellipse at bottom,#2b1d43 35%,transparent 36%),linear-gradient(150deg,#754891,#ffb5a0)}
+input{width:42%;height:48px;accent-color:#abf3bf}
+@media(max-width:620px){section{flex-direction:column;text-align:center;justify-content:center}nav{justify-content:center}aside button{flex-direction:column;font-size:15px;height:auto}footer{gap:6px;font-size:14px}header{font-size:16px}}
+dialog{background:#101412;color:inherit;border:0;border-radius:24px;width:min(90vw,460px);padding:22px}
+dialog::backdrop{background:#060907dc}
+dialog button{padding:0 18px}
+#music{width:100%;background:#abf3bf;color:#102119;min-height:110px;margin-top:20px;font-size:24px}
+#apps{padding:0 16px}
+#devices button,#device{padding:0 14px}
+#devices>button{width:100%;margin-top:10px}
+.progress{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+#seek{flex:1;height:40px;min-width:60px}
+nav{margin-top:0}
+@media(min-width:621px) and (max-height:550px){main{padding:8px 16px;gap:8px}section{padding:12px}aside button{height:74px}}
+@media(min-width:740px) and (min-height:470px) and (max-height:550px){
+  small{font-size:16px}
+  article{min-width:0}
+  h1,p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  section{padding:12px 20px;gap:28px}
+  #cover{width:198px}
+  nav{gap:24px;justify-content:center}
+  nav button{width:64px;height:64px}
+  #play{width:72px;height:72px}
+  #seek,footer input{height:52px;margin:0}
+  input::-webkit-slider-thumb{transform:scale(1.65)}
+  #device{min-width:170px}
+  footer input{flex:1}
+  output{min-width:62px;text-align:right}
+  aside button{gap:16px;font-size:20px}
+}
+</style>
+<dialog id="devices" aria-label="Dispositivos simulados">
+<header>Reproducir en<button id="back">Cerrar</button></header>
+<button>Living</button><button>Computador</button><button>Celular</button>
+</dialog>
+<dialog id="launcher" aria-label="Aplicaciones de Casa">
+<header>Aplicaciones<button id="close">Cerrar</button></header>
+<button id="music">Spotify · Demo</button>
+</dialog>
+<main>
+<header><button id="apps" aria-haspopup="dialog">Apps</button> <small>Spotify · Demo sin audio</small><time></time></header>
+<section><div id="cover"></div><article>
+<small id="status"></small><h1></h1><p></p>
+<small class="progress"><span id="elapsed">0:00</span><input type="range" id="seek" aria-label="Posición" max="210" value="0">3:30</small><nav><button aria-label="Anterior" id="prev">❘◀</button><button id="play"></button><button aria-label="Siguiente" id="next">▶❘</button></nav>
+</article></section>
+<aside></aside>
+<footer><button id="device" aria-haspopup="dialog">Living ▾</button><input type="range" aria-label="Volumen" value="45"><output>45 %</output></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+$('#apps').onclick=()=>$('#launcher').showModal()
+$('#close').onclick=$('#music').onclick=()=>$('#launcher').close()
+const mixes=[
+ ['Mañana','Luz de enero','Costa Sur','A media luz','Río Claro'],
+ ['En foco','Órbita','Estudio Azul','Meridiano','Isla Norte'],
+ ['Noche','Después de las diez','Luna Baja','Casa vacía','Los Cerros']
+]
+let mix=0,track=0,playing=false
+const cards=mixes.map(([name],i)=>{
+ const button=document.createElement('button')
+ button.innerHTML='<i class="'+'abc'[i]+'"></i>'+name
+ button.onclick=()=>{mix=i;track=0;seek(0);playing=true;render()}
+ $('aside').append(button)
+ return button
+})
+function render(){
+ $('#cover').className='abc'[mix]
+ $('h1').textContent=mixes[mix][1+track*2]
+ $('p').textContent=mixes[mix][2+track*2]
+ $('#status').textContent=(playing?'Reproduciendo':'En pausa')+' · '+mixes[mix][0]
+ $('#play').textContent=playing?'Ⅱ':'▶'
+ $('#play').setAttribute('aria-label',playing?'Pausar':'Reproducir')
+ cards.forEach((card,i)=>card.setAttribute('aria-pressed',i===mix))
+}
+$('#play').onclick=()=>{playing=!playing;render()}
+$('#prev').onclick=$('#next').onclick=()=>{track=1-track;seek(0);render()}
+$('footer input').oninput=e=>$('output').textContent=e.target.value+' %'
+const devices=$('#devices')
+$('#device').onclick=()=>devices.showModal()
+$('#back').onclick=()=>devices.close()
+const choices=document.querySelectorAll('#devices>button')
+choices.forEach((button,i)=>{
+ button.setAttribute('aria-pressed',i===0)
+ button.onclick=()=>{
+  choices.forEach(other=>other.setAttribute('aria-pressed',other===button))
+  $('#device').textContent=button.textContent+' ▾'
+  devices.close()
+ }
+})
+function seek(seconds){
+ $('#seek').value=seconds
+ $('#elapsed').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+}
+$('#seek').oninput=e=>seek(Number(e.target.value))
+setInterval(()=>{
+ if(!playing)return
+ const next=Number($('#seek').value)+1
+ if(next>=210)$('#next').click()
+ else seek(next)
+},1000)
+function tick(){$('time').textContent=new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}
+tick();setInterval(tick,10000);render()
+</script>
+</html>
+
+
+

@@ -1,0 +1,43 @@
+﻿.library{position:fixed;inset:0;margin:auto;width:800px;height:480px;display:grid;grid-template-rows:62px 1fr 58px;gap:12px;padding:14px 20px;background:var(--base);color:var(--ink);z-index:5;outline:none;font:600 19px var(--font);--round:16px}
+.pulso .library{--base:var(--ink);--panel:#24242c;--accent:var(--acid);--round:0px;--font:Arial,sans-serif;color:var(--paper)}
+.library .lib-top,.library .lib-foot{display:flex;gap:12px;align-items:center;justify-content:space-between;min-width:0}
+.library button,.library input{background:var(--panel);font:600 18px var(--font);color:inherit;border:none;border-radius:var(--round);height:56px;padding:0 16px;cursor:pointer}
+.library input{cursor:text;width:210px;min-width:0;flex:1}
+.library input::placeholder{color:#bbc4c5}
+.library .lib-main{background:var(--accent);color:#121818}
+.library .lib-title{font-size:21px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:340px}
+.lib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,1fr);gap:10px;min-height:0}
+.lib-grid.songs{grid-template-columns:100%;grid-template-rows:repeat(4,1fr)}
+.library .lib-row{display:grid;grid-template-columns:58px minmax(0,1fr) 18px;gap:13px;align-items:center;text-align:left;width:100%;height:100%;padding:0 14px;min-height:0}
+.lib-tile{width:58px;height:58px;position:relative;display:grid;place-items:center;background:#31474a;color:white;border-radius:calc(var(--round)/2);overflow:hidden}
+.pulso .lib-tile{background:var(--blue)}
+.lib-tile img{position:absolute;width:100%;height:100%;object-fit:cover}
+.lib-info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-info span+span{font-size:15px;font-weight:400;color:#c1ccce;margin-top:5px}
+.lib-arrow,.lib-foot span,.library .current{color:var(--accent)}
+.lib-foot button{min-width:160px}
+.library button:disabled{opacity:.4}
+.library button:active{outline:2px solid var(--accent)}
+.live dialog.outputs{width:556px;max-height:444px;padding:20px;overflow:hidden;border:none}
+.outputs-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;font:bold 22px system-ui}
+.live .outputs-head button{width:auto;font:600 16px system-ui;height:52px;padding:0 16px;border-radius:14px}
+.outputs-head .account{margin-left:auto;background:transparent}
+.outputs-list{display:grid;gap:12px;max-height:310px;overflow:auto;overscroll-behavior:contain}
+.live .outputs-list button{display:flex;align-items:center;gap:16px;text-align:left;padding:0 18px;height:68px;min-width:0;border-radius:16px;font:600 19px system-ui}
+.outputs-list span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.outputs-list small{font:500 16px system-ui;opacity:.85}
+.outputs-list svg{width:24px;height:24px;fill:currentColor}
+.aurora .outputs-list button[aria-pressed=true]{background:var(--active);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.pulso .outputs-head button,.pulso .outputs-list button{border:none;border-radius:0;background:#25252e}
+.pulso .outputs-list button[aria-pressed=true]{background:var(--acid);color:var(--ink)}
+.pulso .outputs-list button[aria-pressed=true] small{color:inherit}
+.live .find-music{padding:0 14px;font-size:18px}
+.pulso .find-music{margin-right:8px;color:var(--acid)}
+.pulso.live #source{max-width:158px}
+.search-tabs{display:flex;gap:8px}
+.library .search-tabs button{min-width:0}
+.library .search-tabs button[aria-pressed=true]{color:var(--ink);background:var(--accent)}
+.aurora .library .search-tabs button[aria-pressed=true]{color:var(--active)}
+.library .lib-foot button[aria-label]{min-width:66px;font-size:30px}
+.library .lib-grid:not(:has(button)){display:flex;align-items:center;justify-content:center}
+.library input[type=search]{appearance:auto}

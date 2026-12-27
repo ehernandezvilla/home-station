@@ -1,0 +1,1 @@
+{"name":"home-station","private":true,"scripts":{"start":"node server.mjs"},"engines":{"node":">=22.12"}}

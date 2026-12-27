@@ -1,0 +1,25 @@
+﻿<!doctype html><html lang="es"><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Station · Spotify</title>
+<style>
+*{box-sizing:border-box}body{background:#101016;color:white;font:19px system-ui;margin:auto;max-width:800px;padding:24px 32px}
+header,nav,section{display:flex;align-items:center;gap:14px}header{justify-content:space-between;font:bold 16px monospace;letter-spacing:1px}
+b{color:#e0ff36}h1{font-size:37px;margin:22px 0 10px;letter-spacing:-1px}p{white-space:pre-line;line-height:1.4;margin:0 0 14px}
+button,a{display:inline-block;border:0;background:#282832;color:white;font:bold 18px system-ui;padding:15px 19px;cursor:pointer;text-decoration:none}
+.primary{background:#e0ff36;color:#101016}section{background:#223afa;padding:16px 22px;margin:12px 0 18px;min-height:158px;justify-content:space-between}
+strong{display:block;letter-spacing:9px;font:bold 55px monospace}small{display:block;margin:5px 0;font-size:16px}
+code{font-size:21px}img{width:166px;height:166px}nav{flex-wrap:wrap}form{margin:0}
+[hidden]{display:none!important}
+</style>
+<header><b>◢ HOME STATION</b><span>SPOTIFY</span></header>
+<h1>Conecta tu cuenta</h1>
+<p aria-live="polite">Comprobando conexión…</p>
+<section hidden><div><div id="direction"></div><code>http://127.0.0.1:8788</code><strong></strong><small></small></div><img hidden alt="Escanea para autorizar Spotify"></section>
+<nav>
+<form hidden method="post" action="/login"><button class="primary">Conectar aquí</button></form>
+<button hidden class="primary" id="confirm">Confirmar</button>
+<button hidden id="renew">Nuevo código</button>
+<a hidden id="open" class="primary" href="/">Abrir reproductor</a>
+<form hidden method="post" action="/logout"><button>Desconectar</button></form>
+<button id="reload">Actualizar</button>
+</nav>
+<script src="/panel/spotify.js"></script></html>

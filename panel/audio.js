@@ -1,0 +1,117 @@
+﻿let stationPlayer,stationDevice
+const stationName=/Linux/.test(navigator.platform)?'Esta Raspberry':'Este equipo'
+let withoutSpeaker=false
+// Only blocks when a paired speaker exists but is offline.
+async function speakerMissing(action,value){
+ const starts=['play','next','previous','track','playlist','position'].includes(action)&&state.device?.id===stationDevice
+ if(!stationDevice||!(starts||(action==='transfer'&&value===stationDevice)))return false
+ try{
+  const r=await fetch('/bluetooth/list',{method:'POST',signal:AbortSignal.timeout(4000)})
+  if(!r.ok)return false
+  const {devices=[]}=await r.json()
+  if(devices.some(d=>d.connected)){withoutSpeaker=false;return false}
+  return !withoutSpeaker&&devices.some(d=>d.paired)
+ }catch{return false}
+}
+function askSpeaker(resume){
+ q('dialog').close()
+ devicesMenu()
+ bluetoothMenu(q('dialog'),resume)
+}
+async function stationAudio(dialog){
+ const list=dialog.querySelector('.outputs-list')
+ list.textContent='Preparando Spotify en esta Raspberry…'
+ async function token(){
+  const r=await fetch('/audio-token',{method:'POST'})
+  if(r.status===403)throw Error('scope')
+  if(!r.ok)throw Error('token')
+  return (await r.json()).access
+ }
+ function error(message){
+  list.textContent=message
+  if(stationPlayer){stationPlayer.disconnect();stationPlayer=null}
+  stationDevice=null
+ }
+ try{
+  if(stationDevice){dialog.close();return command('transfer',stationDevice)}
+  await token()
+  if(!window.Spotify)await new Promise((resolve,reject)=>{
+   window.onSpotifyWebPlaybackSDKReady=resolve
+   const tag=document.createElement('script')
+   tag.src='https://sdk.scdn.co/spotify-player.js'
+   tag.onerror=reject
+   document.head.append(tag)
+   setTimeout(()=>reject(Error('timeout')),15000)
+  })
+  stationPlayer?.disconnect()
+  const player=new Spotify.Player({name:'Home Station',volume:0.3,getOAuthToken:cb=>token().then(cb).catch(()=>error('Vuelve a autorizar Spotify.'))})
+  stationPlayer=player
+  let grace
+  const fail=message=>{
+   clearTimeout(grace);clearTimeout(limit)
+   if(stationPlayer===player)error(message)
+  }
+  const limit=setTimeout(()=>fail('Spotify tardó demasiado en responder. Vuelve a elegir '+stationName+'.'),20000)
+  player.addListener('ready',({device_id})=>{
+   if(stationPlayer!==player)return
+   clearTimeout(grace);clearTimeout(limit)
+   stationDevice=device_id
+   if(dialog.open&&list.isConnected){dialog.close();command('transfer',device_id)}
+  })
+  player.addListener('not_ready',()=>{stationDevice=null})
+  const failures={initialization_error:'Chromium no pudo iniciar el audio de Spotify.',authentication_error:'Spotify no aceptó la sesión. Vuelve a autorizar desde Cuenta Spotify.',account_error:'Spotify no pudo confirmar tu cuenta Premium. Vuelve a intentarlo.'}
+  for(const [event,text] of Object.entries(failures)){
+   player.addListener(event,e=>{
+    console.warn('Spotify SDK',event,e?.message)
+    if(stationPlayer!==player)return
+    if(stationDevice)return notice(text)
+    // Transient errors can precede ready.
+    clearTimeout(grace)
+    grace=setTimeout(()=>fail(text),6000)
+   })
+  }
+  player.addListener('autoplay_failed',()=>notice('Pulsa reproducir para iniciar el audio.'))
+  if(!await player.connect())fail('No se pudo registrar Home Station en Spotify Connect.')
+ }catch(e){
+  if(e.message!=='scope')return error('No se pudo cargar el reproductor de Spotify.')
+  list.textContent='Autoriza el permiso de reproducción local y vuelve a elegir esta opción.'
+  const button=document.createElement('button')
+  button.textContent='Autorizar Spotify'
+  button.onclick=()=>location.assign('/spotify?audio=1')
+  list.append(button)
+ }
+}
+function bluetoothMenu(dialog,resume){
+ dialog.querySelector('.outputs-head span').textContent='Bluetooth'
+ const back=dialog.querySelector('.account')
+ back.textContent='Volver'
+ back.onclick=()=>{dialog.close();devicesMenu()}
+ const list=dialog.querySelector('.outputs-list')
+ list.replaceChildren()
+ const message=document.createElement('div')
+ list.append(message)
+ function button(label,fn){
+  const b=document.createElement('button')
+  b.textContent=label;b.onclick=fn;list.append(b)
+ }
+ async function run(action,id=''){
+  list.replaceChildren(message)
+  message.textContent=action==='scan'?'Buscando durante 8 segundos…':'Consultando Bluetooth…'
+  try{
+   const r=await fetch('/bluetooth/'+action+'?id='+encodeURIComponent(id),{method:'POST'})
+   if(!r.ok)throw Error()
+   const {devices=[],message:result}=await r.json()
+   message.textContent=result||(devices.length?'Elige un parlante o busca otro.':action==='scan'?'No se encontraron parlantes. Pon el parlante en modo emparejamiento y busca de nuevo.':'Pulsa Bluetooth en el JBL y luego Buscar.')
+   if(resume&&devices.some(d=>d.connected)){dialog.close();return resume()}
+   if(resume&&!result)message.textContent='El parlante no está conectado. Enciéndelo y conéctalo para reproducir.'
+   for(const d of devices){
+    button((d.connected?'Usar · ':d.paired?'Conectar · ':'Vincular · ')+d.name,()=>run('connect',d.id))
+    if(d.connected)button('Desconectar · '+d.name,()=>run('disconnect',d.id))
+   }
+  }catch{message.textContent='Bluetooth disponible en la Raspberry.'}
+  button('Buscar parlantes',()=>run('scan'))
+  if(resume)button('Reproducir sin Bluetooth',()=>{withoutSpeaker=true;dialog.close();resume()})
+  else button('Reproducir en '+stationName.toLowerCase(),()=>stationAudio(dialog))
+ }
+ run('list')
+}

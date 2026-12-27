@@ -1,0 +1,39 @@
+﻿<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Station</title>
+<link class="pulso" rel="stylesheet" href="panel/pulso.tokens.css">
+<link class="pulso" rel="stylesheet" href="panel/pulso.css">
+<link class="aurora" rel="stylesheet" href="panel/aurora.tokens.css" media="not all">
+<link class="aurora" rel="stylesheet" href="panel/aurora.css" media="not all">
+<link rel="stylesheet" href="panel/library.css"><link rel="stylesheet" href="panel/touch.css"><body>
+<template id="pulso">
+<main>
+<header><button class="theme" aria-label="Cambiar a Aurora"><b>◢ PULSO</b> ▾</button><button id="source">LIVING ↗</button><button id="star" aria-label="Favorito"></button></header>
+<section><small id="count"></small><h1></h1><strong></strong></section>
+<div id="timeline"><time></time><input type="range" aria-label="Posición" max="180"><time>03:00</time></div>
+<footer><button id="back" aria-label="Anterior">◀◀</button><button id="go"></button><button id="forward" aria-label="Siguiente">▶▶</button></footer>
+</main>
+<aside><h2>SESIONES</h2><nav></nav><div><button id="minus" aria-label="Bajar volumen">−</button><output></output><button id="plus" aria-label="Subir volumen">+</button></div></aside>
+<dialog><form method="dialog"><button>Living</button><button>Celular</button><button>Computador</button><button>Cerrar</button></form></dialog>
+</template>
+<template id="aurora">
+<header><button class="theme" aria-label="Cambiar a Pulso"><strong><i></i>Aurora ▾</strong></button><button id="device" aria-label="Cambiar dispositivo"></button><time></time></header>
+<main>
+<div class="art" aria-hidden="true"><div class="disc"></div></div>
+<section>
+<div class="meta"><span id="mix"></span><button id="like" aria-label="Favorito" aria-pressed="false"></button></div>
+<h1></h1><p></p>
+<div class="progress"><span id="pos"></span><input id="seek" max="180" type="range" aria-label="Posición"><span id="end">3:00</span></div>
+<nav><button id="back" aria-label="Anterior"></button><button id="play"></button><button id="forward" aria-label="Siguiente"></button></nav>
+</section>
+</main>
+<footer><button id="lists">Playlists</button><button id="mute" aria-label="Silenciar"></button><input aria-label="Volumen" id="vol" type="range" value="65"><output></output></footer>
+<dialog><div class="meta"><b></b><button id="close">Cerrar</button></div><div id="options"></div></dialog>
+</template>
+<script src="panel/touch.js"></script><script src="panel/library.js"></script><script src="panel/audio.js"></script><script src="panel/live.js"></script><script src="panel/player.js"></script>
+</body></html>
+
+
+

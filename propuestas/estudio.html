@@ -1,0 +1,17 @@
+﻿<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Station · estudio</title>
+<link rel="stylesheet" href="estudio.tokens.css"><link rel="stylesheet" href="player.css">
+<body class="estudio">
+<header><strong><i></i>Home Station</strong><button id="device" aria-label="Cambiar dispositivo"></button><time></time></header>
+<main>
+<div class="art" aria-hidden="true"><div class="disc"></div></div>
+<section>
+<div class="meta"><span id="mix"></span><button id="like" aria-label="Favorito" aria-pressed="false"></button></div>
+<h1></h1><p></p>
+<div class="progress"><span id="pos"></span><input id="seek" type="range" aria-label="Posición"><span id="end"></span></div>
+<nav><button id="prev" aria-label="Anterior"></button><button id="play"></button><button id="next" aria-label="Siguiente"></button></nav>
+</section>
+</main>
+<footer><button id="lists">Playlists</button><button id="mute" aria-label="Silenciar"></button><input aria-label="Volumen" id="vol" type="range" value="65"><output></output></footer>
+<dialog><div class="meta"><b></b><button id="close">Cerrar</button></div><div id="options"></div></dialog>
+<script src="player.js"></script></body></html>
