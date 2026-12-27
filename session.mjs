@@ -26,6 +26,7 @@ export function restore(id){
  }catch{}
 }
 const day=86400000
+export const deadline=s=>(s.since??s.until-30*day)+180*day
 // Use extends the session, up to Spotify's 180 days from authorization.
 export function extend(id,s){
  const since=s.since??s.until-30*day

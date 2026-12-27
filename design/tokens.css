@@ -1,0 +1,29 @@
+/* Contrato de tokens de Home Station.
+   Cada diseño redefine estos nombres en design/skins/<nombre>/tokens.css.
+   Lo que un diseño no defina toma el valor de aquí. Guía: design/README.md */
+:root{
+ /* Color */
+ --base:#101214;      /* fondo de pantalla */
+ --panel:#22272b;     /* botones, filas y tarjetas */
+ --ink:#fafafa;       /* texto principal */
+ --muted:#b9c2c6;     /* texto secundario */
+ --accent:#8fd0ff;    /* acción principal y selección */
+ --active:#0c1a24;    /* texto sobre --accent */
+ --hero:var(--base);  /* zona del reloj en Inicio */
+ --tile:#33424c;      /* portada ausente */
+ --rail:#4a555c;      /* carril de los deslizadores */
+ --backdrop:#0009;    /* velo detrás de los diálogos */
+ /* Forma y tipografía */
+ --radius:12px;
+ --bevel:none;        /* box-shadow de los controles */
+ --font:"Segoe UI",system-ui,sans-serif;
+ --mono:Consolas,"DejaVu Sans Mono",monospace;
+ /* Táctil: 64px es el mínimo comprobado en la pantalla de 5 pulgadas */
+ --tap:64px;
+ --tap-wide:116px;
+ /* Paisaje del reposo: atardecer, día y noche */
+ --dusk-sky:#34286b; --dusk-low:#e58a6c; --dusk-sun:#ffe39d; --dusk-far:#a3506f; --dusk-near:#5a376a; --dusk-city:#2b2450;
+ --day-sky:#1d5f8f; --day-low:#8cc4cf; --day-sun:#fff0b3; --day-far:#4d7f96; --day-near:#2f6070; --day-city:#183f4c;
+ --night-sky:#070b1d; --night-low:#24305c; --night-sun:#e8ecf5; --night-far:#1d2748; --night-near:#141b36; --night-city:#0a0f22;
+ --night-window:#ffd98a;
+}

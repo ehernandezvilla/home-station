@@ -1,4 +1,4 @@
-﻿const prefs={minutes:0,keyboard:true}
+const prefs={minutes:0,keyboard:true}
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('station.touch')||'{}'))}catch{}
 function remember(){
  try{localStorage.setItem('station.touch',JSON.stringify(prefs))}catch{}
@@ -14,6 +14,14 @@ function settings(){
  box.className='preferences'
  box.innerHTML='<div><strong>Ajustes</strong><button>Cerrar</button></div><p>Mostrar reloj tras inactividad</p><div class="timeout"></div><div><span>Teclado en pantalla</span><button class="kbd"></button></div><div><button class="now">Ver reloj</button><button class="project">Tablero ↗</button></div>'
  document.body.append(box)
+ if(account?.until){
+  const row=document.createElement('div'),text=document.createElement('span'),renew=document.createElement('button')
+  text.textContent='Permiso de Spotify hasta el '+new Date(account.until).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})
+  renew.textContent='Renovar'
+  renew.onclick=()=>location.assign('/spotify?renovar=1')
+  row.append(text,renew)
+  box.lastChild.before(row)
+ }
  const keyboard=box.querySelector('.kbd')
  function paint(){
   keyboard.textContent=prefs.keyboard?'Activado':'Desactivado'
@@ -33,14 +41,6 @@ function settings(){
  box.querySelector('.project').onclick=()=>location.assign('kanban.html')
  box.onclose=()=>{resetIdle();box.remove()}
  paint();box.showModal()
-}
-function addSettings(){
- const gear=document.createElement('button')
- gear.className='gear'
- gear.setAttribute('aria-label','Ajustes')
- gear.textContent='⚙'
- gear.onclick=settings
- document.querySelector('.theme').after(gear)
 }
 function touchInput(input,submit,auto=false){
  if(!prefs.keyboard)return

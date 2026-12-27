@@ -1,17 +1,23 @@
 import {weather} from './weather.mjs'
 import {bluetooth} from './bluetooth.mjs'
 import {pairing} from './pairing.mjs'
-﻿import {save,restore,forget,extend} from './session.mjs'
+﻿import {save,restore,forget,extend,deadline} from './session.mjs'
 import {endpoint,request,scopes} from './api.mjs'
 ﻿import {createServer} from 'node:http'
 import {randomBytes,createHash} from 'node:crypto'
 import {parseEnv} from 'node:util'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 const origin='http://127.0.0.1:8787'
 const random=()=>randomBytes(32).toString('base64url')
 const config=()=>parseEnv(readFileSync(new URL('.env',import.meta.url),'utf8'))
 const files={'/kanban.html':'kanban.html','/tablero.js':'tablero.js','/index.html':'index.html','/':'index.html','/spotify':'panel/spotify.html'}
-for(const name of ['home.js','home.css','controls.css','audio.js','touch.css','touch.js','library.css','library.js','live.js','player.js','pulso.css','pulso.tokens.css','aurora.css','aurora.tokens.css','landscape.svg','spotify.js'])files['/panel/'+name]='panel/'+name
+for(const name of ['home.js','home.css','controls.css','audio.js','touch.css','touch.js','library.css','library.js','live.js','player.js','demo.js','spotify.js'])files['/panel/'+name]='panel/'+name
+// Only names found on disk at startup are served.
+const design=dir=>readdirSync(new URL('design/'+dir,import.meta.url))
+const publish=path=>{files['/design/'+path]='design/'+path}
+;['tokens.css','base.css','skins.js'].forEach(publish)
+for(const name of design('assets'))if(name.endsWith('.svg'))publish('assets/'+name)
+for(const name of design('skins'))for(const part of ['tokens.css','skin.css','skin.js'])publish('skins/'+name+'/'+part)
 const mime={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'}
 const sessions=new Map()
 setInterval(()=>{for(const [key,s] of sessions)if(s.until<Date.now())sessions.delete(key)},60000).unref()
@@ -77,13 +83,22 @@ createServer(async(req,res)=>{
  const route=endpoint(path.slice(5),p.get('v'),req.method,p.get('d'))
  if(!route)return send(400)
  if(!s?.refresh||s.until<=Date.now())return send(401)
- if(s.retry>Date.now())return send(429,JSON.stringify({retry:s.retry}))
+ if(s.retry>Date.now())return send(429,JSON.stringify({retry:s.retry}),'application/json')
+ const action=path.slice(5),held=s.quota?.[action]
+ if(held>Date.now())return send(429,JSON.stringify({retry:held,quota:true}),'application/json')
  await renew(key,s)
  const age=extend(key,s)
  if(age)res.setHeader('Set-Cookie','station='+key+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+age)
- const result=await request(s,route)
- if(result.error===401)s.expiry=0
- return send(result.error||200,JSON.stringify(result.error?{...result,retry:s.retry}:result),'application/json')
+ const used=s.access
+ let result=await request(s,route)
+ if(result.error===401){
+  // Renew and retry once before asking for a new authorization.
+  if(s.access===used)s.expiry=0
+  await renew(key,s)
+  result=await request(s,route)
+ }
+ if(result.quota)(s.quota??={})[action]=result.retry
+ return send(result.error||200,JSON.stringify(result),'application/json')
  }
  if(req.method==='POST'){
  if(req.headers.origin!==origin)return send(403)
@@ -111,8 +126,12 @@ createServer(async(req,res)=>{
  res.setHeader('Set-Cookie','station='+key+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000')
  return redirect('/')
  }
- if(path!=='/status')return send(404)
  const json=data=>send(200,JSON.stringify(data),'application/json')
+ if(path==='/account'){
+  if(!s?.refresh||s.until<Date.now())return send(401)
+  return json({until:deadline(s),scope:s.scope})
+ }
+ if(path!=='/status')return send(404)
  if(!s?.refresh||s.until<Date.now())return json({configured:!!config().SPOTIFY_CLIENT_ID,pairing:config().STATION_PAIRING==='1'})
  await renew(key,s)
  const r=await fetch('https://api.spotify.com/v1/me/player',{headers:{Authorization:'Bearer '+s.access},signal:AbortSignal.timeout(12000)})

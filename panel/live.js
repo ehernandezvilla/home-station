@@ -1,5 +1,14 @@
-﻿const live=location.protocol!=='file:'&&!new URLSearchParams(location.search).has('demo')
+const params=new URLSearchParams(location.search)
+const live=location.protocol!=='file:'&&!params.has('demo')
 let state={},catalog=[],currentUri,updated=0,waitUntil=0,refreshing=false,pending=false
+let playing=false,volume=0,lastVolume=65,upNext=[],itemUri,account=null
+const likes=new Set()
+const starters=['track','playlist','position','albumtrack','tracks','episode']
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const clockTime=t=>{
+ const d=new Date(t),time=d.toTimeString().slice(0,5)
+ return d.toDateString()===new Date().toDateString()?'las '+time:'el '+d.toLocaleDateString('es-CL',{day:'numeric',month:'short'})+' a las '+time
+}
 function notice(message){
  let el=q('#notice')
  if(!el){el=document.createElement('button');el.id='notice';document.body.append(el)}
@@ -9,10 +18,15 @@ function notice(message){
  el.timer=setTimeout(()=>el.remove(),5000)
 }
 async function api(action,value='',method='GET',device=''){
+ if(!live)return demoApi(action,value,method)
  if(Date.now()<waitUntil)throw Error('Pausa temporal de Spotify')
  const r=await fetch('/api/'+action+'?v='+encodeURIComponent(value)+(device?'&d='+encodeURIComponent(device):''),{method})
  if(r.status===401){location.replace('/spotify');throw Error('Vuelve a conectar Spotify')}
- if(r.status===429)waitUntil=(await r.json()).retry||Date.now()+30000
+ if(r.status===429){
+  const {retry=Date.now()+30000,quota}=await r.json().catch(()=>({}))
+  if(!quota)waitUntil=retry
+  throw Object.assign(Error(quota?'Se agotó la cuota de Spotify para esta función. Vuelve '+clockTime(retry):'Límite de Spotify. Reintentando en breve'),{status:429,quota})
+ }
  if(!r.ok&&action==='items'&&[403,404].includes(r.status))throw Error('Spotify no permite consultar esta lista o ya no está disponible.')
  if(!r.ok)throw Object.assign(Error(({403:'Spotify no permite esta acción en este dispositivo',404:'Esa salida ya no está disponible. Elige otra o toca reproducir',429:'Límite de Spotify. Reintentando en breve'})[r.status]||'No se pudo confirmar '+action+' (HTTP '+r.status+')'),{status:r.status})
  return r.json()
@@ -20,13 +34,14 @@ async function api(action,value='',method='GET',device=''){
 function observed(action,value,before,after){
  const position=after.progress_ms
  switch(action){
+  case 'repeat':return after.repeat_state===value
   case 'shuffle':return after.shuffle_state===(value==='true')
   case 'play':return after.is_playing===true
   case 'pause':return after.is_playing===false
   case 'next':case 'previous':return !!after.item?.uri&&!!before.item?.uri&&before.item.uri!==after.item.uri
   case 'volume':return after.device?.volume_percent===Number(value)
   case 'transfer':case 'start':return after.device?.id===value
-  case 'track':return after.item?.uri===value
+  case 'track':case 'episode':return after.item?.uri===value
   case 'tracks':return after.item?.uri==='spotify:track:'+value.slice(0,22)
   case 'albumtrack':return after.context?.uri==='spotify:album:'+value.split(':')[0]
   case 'playlist':return after.context?.uri===value
@@ -36,7 +51,7 @@ function observed(action,value,before,after){
 }
 async function command(action,value,device){
  if(pending)return
- if(!device&&updated&&!state.device&&['play','track','playlist','position','albumtrack','tracks'].includes(action)){
+ if(!device&&updated&&!state.device&&['play',...starters].includes(action)){
   return startHere(id=>action==='play'?command('start',id):command(action,value,id))
  }
  pending=true
@@ -66,63 +81,74 @@ async function command(action,value,device){
  }finally{pending=false;sync()}
 }
 function fmt(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function fill(el){el?.style.setProperty('--value',el.value/(el.max||100)*100+'%')}
 function tickLive(){
- const input=q('main input')
+ const input=q('#seek')
  if(input.matches(':active'))return
  const duration=Math.max(1,Math.floor((state.item?.duration_ms||0)/1000))
  const t=Math.min(duration,Math.floor(((state.progress_ms||0)+(playing?Date.now()-updated:0))/1000))
  input.max=duration;input.value=t
- q('#pos,#timeline time').textContent=fmt(t)
- q('#end,#timeline time:last-child').textContent=state.item?fmt(duration):'0:00'
- if(theme==='aurora')fill(input)
- else document.querySelectorAll('#timeline i').forEach((b,i)=>b.classList.toggle('on',i<71*t/duration))
+ q('#pos').textContent=fmt(t)
+ q('#end').textContent=state.item?fmt(duration):'0:00'
+ fill(input)
+ const time=q('.clock')
+ if(time)time.textContent=hhmm()
+ skins[theme].tick?.(t,duration)
 }
 function display(){
- updateShuffle()
- const {item,device:output}=state
- const artist=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||(!updated?'Un momento…':output?'Abre Playlists o Buscar':'Toca reproducir para escuchar aquí')
+ const {item,device:output}=state,no=state.actions?.disallows||{},connected=!!updated
+ const artist=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||(!connected?'Un momento…':output?'Abre Playlists o Buscar':'Toca reproducir para escuchar aquí')
+ const title=item?.name||(!connected?'Conectando':output?'Elige una canción':'Todo listo')
  playing=!!state.is_playing
  volume=output?.volume_percent??0
- const title=item?.name||(!updated?'Conectando':output?'Elige una canción':'Todo listo')
- q('h1').textContent=title
- q('main section '+(theme==='pulso'?'strong':'p')).textContent=artist
- const fav=q('#star,#like')
- fav.disabled=!currentUri
- fav.setAttribute('aria-pressed',likes.has(currentUri))
- const name=!output?'Salida':output.id===stationDevice?stationName.replace('Esta ',''):output.name
- document.querySelectorAll('#back,#forward').forEach(b=>b.disabled=!output)
- q('main input').disabled=!item
- q('#source,#device').textContent=name+' ▾'
+ if(volume)lastVolume=volume
+ if(q('#title').shown!==title)q('#title').textContent=title
+ q('#artist').textContent=artist
+ const liked=likes.has(currentUri)
+ q('#like').disabled=!currentUri
+ q('#like').setAttribute('aria-pressed',liked)
+ const add=q('#add')
+ if(add)add.disabled=!currentUri
+ // Spotify informa qué acciones no permite en cada momento.
+ q('#back').disabled=!output||!!no.skipping_prev
+ q('#forward').disabled=!output||!!no.skipping_next
+ q('#seek').disabled=!item||!!no.seeking
+ q('#device').textContent=(!output?'Salida':output.id===stationDevice?stationName.replace('Esta ',''):output.name)+' ▾'
+ // Hasta la primera consulta no se sabe dónde reproducir.
+ q('#play').disabled=!connected
+ q('#play').setAttribute('aria-label',playing?'Pausar':'Reproducir')
  const fixed=!output||output.supports_volume===false||output.volume_percent==null
  document.querySelectorAll('#minus,#plus,#vol,#mute').forEach(b=>b.disabled=fixed)
- if(theme==='pulso'){
- q('h1').style.fontSize=title.length>15?'36px':title.length>9?'54px':'78px'
- q('#count').textContent='SPOTIFY  /  '+(!updated?'CONECTANDO':!output?'CUENTA VINCULADA':playing?'EN CURSO':'EN PAUSA')
- q('#star').textContent=likes.has(currentUri)?'★':'☆'
- q('#go').textContent=playing?'Ⅱ  PAUSAR':'▶  REPRODUCIR'
- q('nav').replaceChildren()
- catalog.slice(0,3).forEach((entry,i)=>{
- const b=document.createElement('button')
- const n=document.createElement('span')
- n.textContent='0'+(i+1)
- b.append(n,entry.name)
- b.setAttribute('aria-pressed',entry.uri===state.context?.uri)
- b.onclick=()=>library(entry)
- q('nav').append(b)
- })
- }else{
- q('#mix').textContent=updated&&!output?'Cuenta vinculada':'Spotify'
- q('#play').setAttribute('aria-label',playing?'Pausar':'Reproducir')
- q('#play').innerHTML=icon(playing?'M5 4h5v16H5zm9 0h5v16h-5z':'M6 3 21 12 6 21Z')
- const image=item?.album?.images?.[0]?.url||item?.images?.[0]?.url
- q('.art').style.backgroundImage=image?.startsWith('https://i.scdn.co/')?'url("'+image+'")':''
- if(!q('#vol').matches(':active'))q('#vol').value=volume
- sound()
- }
  q('output').textContent=fixed?'—':volume+'%'
+ const slider=q('#vol'),mute=q('#mute')
+ if(slider&&!slider.matches(':active')){slider.value=volume;fill(slider)}
+ if(mute){
+  put(mute,icon(volume?'sound':'muted'))
+  mute.setAttribute('aria-label',volume?'Silenciar':'Restaurar volumen')
+ }
+ const image=item?.album?.images?.[0]?.url||item?.images?.[0]?.url
+ if(q('.art'))q('.art').style.backgroundImage=image?.startsWith('https://i.scdn.co/')?'url("'+image+'")':''
+ if(!skins[theme].ownPlay)put(q('#play'),icon(playing?'pause':'play'))
+ updateModes()
+ skins[theme].paint?.({title,artist,playing,liked,connected,output,image,lists:catalog,context:state.context?.uri,next:upNext})
  tickLive()
  paintHome()
 }
+async function loadQueue(){
+ if(!skins[theme].queue)return
+ try{upNext=((await api('queue')).queue||[]).filter(Boolean);display()}catch{}
+}
+async function loadAccount(){
+ if(!live)return
+ try{
+  const r=await fetch('/account')
+  if(r.ok)account=await r.json()
+ }catch{}
+ paintHome()
+}
+// Sin datos de la cuenta se intenta igual: Spotify responde 403 si falta el permiso.
+const granted=scope=>!account?.scope||account.scope.split(' ').includes(scope)
+const daysLeft=()=>account?.until?Math.ceil((account.until-Date.now())/86400000):Infinity
 async function sync(){
  if(refreshing||pending||Date.now()<waitUntil)return
  refreshing=true
@@ -132,6 +158,8 @@ async function sync(){
  connection('');updated=Date.now();state=data
  const uri=data.item?.uri?.startsWith('spotify:track:')?data.item.uri:null
  const changed=currentUri!==uri
+ const moved=itemUri!==data.item?.uri
+ itemUri=data.item?.uri
  currentUri=uri
  display()
  if(changed&&uri){
@@ -140,7 +168,8 @@ async function sync(){
  else likes.delete(uri)
  display()
  }
- }catch(e){connection('Reconectando · Toca para reintentar')}
+ if(moved)loadQueue()
+ }catch(e){connection(e.quota?e.message:'Reconectando · Toca para reintentar')}
  finally{refreshing=false}
 }
 async function devicesMenu(){
@@ -159,7 +188,7 @@ async function devicesMenu(){
  const local=document.createElement('button')
  const here=!!stationDevice&&state.device?.id===stationDevice
  local.setAttribute('aria-pressed',here)
- local.innerHTML=icon('M3 4h18v12H3ZM8 19h8v2H8Z')+'<span></span><small></small>'
+ local.innerHTML=icon('screen')+'<span></span><small></small>'
  local.querySelector('span').textContent=stationName
  local.querySelector('small').textContent=here?'✓ En uso':'Elegir'
  local.onclick=()=>{
@@ -184,7 +213,7 @@ async function devicesMenu(){
    const active=entry.is_active??(entry.id===state.device?.id)
    const b=document.createElement('button')
    b.setAttribute('aria-pressed',active)
-   b.innerHTML=icon('M5 1h14v22H5ZM8 15a4 4 0 1 0 8 0 4 4 0 1 0-8 0M10 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0')+'<span></span><small></small>'
+   b.innerHTML=icon('speaker')+'<span></span><small></small>'
    b.querySelector('span').textContent=entry.name
    b.querySelector('small').textContent=active?'✓ En uso':'Elegir'
    b.onclick=()=>{
@@ -196,79 +225,73 @@ async function devicesMenu(){
   }
  }catch(e){status.textContent=e.message}
 }
-function addShuffle(){
- const b=document.createElement('button')
- b.id='shuffle'
- b.setAttribute('aria-label','Reproducción aleatoria')
- b.innerHTML='<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" d="M3 6h2c3 0 4 2 5 3M14 15c1 2 2 3 5 3h2m-3-3 3 3-3 3M3 18h2C11 18 12 6 18 6h3m-3-3 3 3-3 3"/></svg><span></span>'
- b.onclick=async()=>{
-  if(pending||b.disabled)return
-  const target=!state.shuffle_state
-  b.disabled=true
-  await command('shuffle',String(target))
-  if(state.shuffle_state!==target){
-   await new Promise(resolve=>setTimeout(resolve,900))
-   await sync()
-  }
-  updateShuffle()
- }
- if(theme==='pulso')q('footer').prepend(b)
- else q('#like').before(b)
+// Botón de modo: envía el cambio y espera a que Spotify lo confirme.
+async function setMode(id,action,target,current){
+ const b=q(id)
+ if(pending||b.disabled)return
+ b.disabled=true
+ await command(action,target)
+ if(current()!==target){await pause(900);await sync()}
+ updateModes()
 }
-function updateShuffle(){
- const b=q('#shuffle')
- const active=state.shuffle_state===true
- const blocked=!state.device||state.device.is_restricted||typeof state.shuffle_state!=='boolean'||state.actions?.disallows?.toggling_shuffle
- b.disabled=!!blocked||pending
- b.setAttribute('aria-pressed',active)
- b.querySelector('span').textContent=blocked?'N/D':active?'Sí':'No'
- b.title=blocked?'Aleatorio no disponible en esta salida':(active?'Desactivar':'Activar')+' reproducción aleatoria'
+function nextRepeat(){
+ const no=state.actions?.disallows||{}
+ const order=['off','context','track'].filter(m=>!(m==='context'&&no.toggling_repeat_context)&&!(m==='track'&&no.toggling_repeat_track))
+ return order.length>1?order[(order.indexOf(state.repeat_state)+1)%order.length]:null
+}
+function updateModes(){
+ const free=state.device&&!state.device.is_restricted&&!pending
+ const paint=(id,value,label,on,title)=>{
+  const b=q(id)
+  if(!b)return
+  b.disabled=!free||value==null
+  b.setAttribute('aria-pressed',on)
+  b.setAttribute('aria-label',title)
+  b.querySelector('span').textContent=label
+ }
+ const mixed=typeof state.shuffle_state==='boolean'&&!state.actions?.disallows?.toggling_shuffle?state.shuffle_state:null
+ paint('#shuffle',mixed,!state.device||mixed==null?'N/D':mixed?'Sí':'No',mixed===true,'Reproducción aleatoria')
+ const mode={off:['','no'],context:['','lista'],track:['1','canción']}[state.repeat_state]||['','no disponible']
+ paint('#repeat',state.repeat_state&&nextRepeat(),mode[0],['context','track'].includes(state.repeat_state),'Repetir: '+mode[1])
 }
 function bindLive(){
- addShuffle()
- document.body.classList.add('live')
- const find=document.createElement('button')
- find.className='find-music'
- find.textContent='Buscar'
- find.onclick=()=>library(null,true)
- q('.theme').after(find)
- q('#back').onclick=()=>command('previous')
- q('#forward').onclick=()=>command('next')
- q('#go,#play').onclick=()=>command(playing?'pause':'play')
- q('#star,#like').onclick=()=>command(likes.has(currentUri)?'remove':'save',currentUri)
- q('#source,#device').onclick=devicesMenu
- const seek=q('main input')
- seek.oninput=null
- seek.onchange=()=>command('seek',seek.value*1000)
- if(theme==='pulso'){
- const button=document.createElement('button')
- button.textContent='PLAYLISTS  ↗'
- button.onclick=()=>library()
- q('aside h2').replaceChildren(button)
- q('#plus').onclick=()=>command('volume',Math.min(100,volume+5))
- q('#minus').onclick=()=>command('volume',Math.max(0,volume-5))
- }else{
- q('#lists').onclick=()=>library()
- q('#vol').onchange=e=>command('volume',e.target.value)
- q('#mute').onclick=()=>command('volume',volume?0:lastVolume)
+ const on=(s,fn)=>{const el=q(s);if(el)el.onclick=fn}
+ on('.theme',nextSkin)
+ on('.find-music',()=>library(null,true))
+ on('.gear',()=>showHome())
+ on('#back',()=>command('previous'))
+ on('#forward',()=>command('next'))
+ on('#play',()=>command(playing?'pause':'play'))
+ on('#like',()=>command(likes.has(currentUri)?'remove':'save',currentUri))
+ on('#add',()=>library(null,false,{add:state.item}))
+ on('#device',devicesMenu)
+ on('#lists',()=>library())
+ on('.upnext',()=>library(null,false,{queue:true}))
+ on('#queue',()=>library(null,false,{queue:true}))
+ on('#plus',()=>command('volume',Math.min(100,volume+5)))
+ on('#minus',()=>command('volume',Math.max(0,volume-5)))
+ on('#mute',()=>command('volume',volume?0:lastVolume))
+ on('#shuffle',()=>setMode('#shuffle','shuffle',String(!state.shuffle_state),()=>String(state.shuffle_state)))
+ on('#repeat',()=>{const target=nextRepeat();if(target)setMode('#repeat','repeat',target,()=>state.repeat_state)})
+ q('#seek').onchange=e=>command('seek',e.target.value*1000)
+ q('#seek').oninput=e=>fill(e.target)
+ const slider=q('#vol')
+ if(slider){
+  slider.oninput=()=>fill(slider)
+  slider.onchange=()=>command('volume',slider.value)
  }
- const house=q('.gear')
- house.setAttribute('aria-label','Inicio')
- house.innerHTML=glyph(glyphs.house)
- house.onclick=()=>showHome()
  display()
+ loadQueue()
  if(homeView)showHome(homeView)
 }
 function startLive(){
  loadWeather()
+ loadAccount()
  connection('Conectando con Spotify…')
  sync().then(()=>playlists()).catch(e=>notice(e.message))
  setInterval(()=>{if(!document.hidden)sync()},6000)
  setInterval(tickLive,1000)
  setInterval(watchSpeaker,5000)
+ setInterval(loadAccount,21600000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 }
-
-
-
-

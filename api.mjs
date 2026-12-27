@@ -1,10 +1,20 @@
-﻿export const scopes='streaming user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-library-read user-library-modify user-follow-read'
+﻿export const scopes='streaming user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-library-read user-library-modify user-follow-read user-read-recently-played user-top-read playlist-modify-private playlist-modify-public'
 export function endpoint(action,value,method,device){
  if(device&&!/^[\w-]{1,128}$/.test(device))return
  const play='player/play'+(device?'?device_id='+device:'')
  const v=encodeURIComponent(value||'')
  if(method==='GET'){
- if(action==='player'||action==='player/devices')return [action]
+ if(action==='player')return ['player?additional_types=track,episode']
+ if(action==='player/devices')return [action]
+ if(action==='queue')return ['player/queue']
+ if(action==='recent')return ['player/recently-played?limit=50']
+ if(action==='me')return ['me']
+ if(action==='top'&&['artists','tracks'].includes(value))return ['top/'+value+'?limit=50']
+ if(['savedalbums','shows'].includes(action)&&/^\d{1,6}$/.test(value))return [(action==='shows'?'shows':'albums')+'?limit=6&offset='+value]
+ if(action==='episodes'&&/^[a-zA-Z0-9]+:\d{1,6}$/.test(value)){
+  const [id,offset]=value.split(':')
+  return ['shows/'+id+'/episodes?limit=40&offset='+offset]
+ }
  if(action==='playlists'&&/^\d{1,5}$/.test(value))return ['playlists?limit=50&offset='+v]
  if(action==='search'){
   const match=/^(track|playlist|artist):(\d{1,3}):(.{1,160})$/u.exec(value)
@@ -25,6 +35,13 @@ export function endpoint(action,value,method,device){
  }
  if(method!=='POST')return
  if(action==='shuffle'&&['true','false'].includes(value))return ['player/shuffle?state='+value,'PUT']
+ if(action==='repeat'&&['off','context','track'].includes(value))return ['player/repeat?state='+value,'PUT']
+ if(action==='enqueue'&&/^spotify:(track|episode):[a-zA-Z0-9]+$/.test(value))return ['player/queue?uri='+v,'POST']
+ if(action==='addto'&&/^[a-zA-Z0-9]+:(track|episode):[a-zA-Z0-9]+$/.test(value)){
+  const [list,type,id]=value.split(':')
+  return ['playlists/'+list+'/items','POST',{uris:['spotify:'+type+':'+id]}]
+ }
+ if(action==='episode'&&/^spotify:episode:[a-zA-Z0-9]+$/.test(value))return [play,'PUT',{uris:[value]}]
  if(['next','previous'].includes(action))return ['player/'+action,'POST']
  if(['play','pause'].includes(action))return ['player/'+action,'PUT']
  if(action==='volume'&&/^\d{1,3}$/.test(value)&&+value<=100)return ['player/volume?volume_percent='+v,'PUT']
@@ -45,9 +62,15 @@ export function endpoint(action,value,method,device){
  if(['save','remove'].includes(action)&&/^spotify:track:\w+$/.test(value))return ['library?uris='+v,action==='save'?'PUT':'DELETE']
 }
 export async function request(s,[path,method='GET',body]){
- const root=/^(playlists\/|artists\/|albums\/|search\?)/.test(path)?'https://api.spotify.com/v1/':'https://api.spotify.com/v1/me/'
+ const root=/^(playlists\/|artists\/|albums\/|shows\/|search\?|me$)/.test(path)?'https://api.spotify.com/v1/':'https://api.spotify.com/v1/me/'
  const r=await fetch(root+path,{method,headers:{Authorization:'Bearer '+s.access,...(body?{'Content-Type':'application/json'}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)})
- if(r.status===429)s.retry=Date.now()+1000*(Number(r.headers.get('retry-after'))||30)
+ if(r.status===429){
+  const retry=Date.now()+1000*(Number(r.headers.get('retry-after'))||30)
+  // An exhausted quota only affects this endpoint; a rate limit affects all.
+  const quota=(await r.text().catch(()=>'')).includes('QUOTA_EXCEEDED')
+  if(!quota)s.retry=retry
+  return {error:429,retry,quota}
+ }
  if(!r.ok)return {error:r.status}
  if(method!=='GET'){await r.body?.cancel().catch(()=>{});return {}}
  const text=await r.text()

@@ -1,0 +1,11 @@
+:root{
+ --base:#20202f; --panel:#3b3b54; --ink:#f0f1f7; --muted:#b7bbd0;
+ --accent:#00e436; --active:#00210a; --hero:#000; --tile:#0a0a12; --rail:#11111b;
+ --radius:0px; --bevel:inset 2px 2px #74748f,inset -2px -2px #15151f;
+ --font:Arial,"DejaVu Sans",sans-serif;
+ --lcd:#000; --lcd-dim:#0c3b16; --gold:#d8b95a; --select:#0000c6;
+ --dusk-sky:#1a1030; --dusk-low:#c2571a; --dusk-sun:#ffd21f; --dusk-far:#5b1d3a; --dusk-near:#321430; --dusk-city:#0d0814;
+ --day-sky:#10305c; --day-low:#3a7fa0; --day-sun:#ffd21f; --day-far:#24506e; --day-near:#173a50; --day-city:#0a1c28;
+ --night-sky:#000; --night-low:#0c1430; --night-sun:#f0f1f7; --night-far:#10182c; --night-near:#0a0f1e; --night-city:#000;
+ --night-window:#00e436;
+}

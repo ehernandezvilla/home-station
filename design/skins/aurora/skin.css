@@ -1,0 +1,35 @@
+/* Aurora: oscuro, redondeado, con portada grande. */
+body.aurora{padding:0 24px;--gap:16px}
+.aurora>header,.aurora>footer,.aurora>main,.aurora .meta,.aurora .progress,.aurora>main nav{display:flex;align-items:center;gap:var(--gap)}
+.aurora>header{height:76px}
+.aurora>header button,.aurora>footer button,.aurora .meta button,.aurora>main nav button{display:flex;align-items:center;justify-content:center;gap:10px;height:var(--tap);min-width:var(--tap);background:var(--panel);font:600 18px var(--font);border-radius:var(--radius)}
+.aurora>header button:active,.aurora>footer button:active,.aurora>main button:active{transform:scale(.96)}
+.aurora>header .theme{background:none;padding:0 6px 0 0;font-size:21px;font-weight:700}
+.aurora .theme i{width:20px;height:24px;background:var(--accent);clip-path:polygon(0 30%,20% 30%,20% 70%,0 70%,0 30%,40% 30%,40% 0,60% 0,60% 100%,40% 100%,40% 30%,80% 30%,80% 16%,100% 16%,100% 84%,80% 84%,80% 30%)}
+.aurora .find-music{padding:0 14px}
+.aurora #device{display:block;max-width:200px;margin-left:auto;padding:0 20px}
+.aurora .clock{font-variant-numeric:tabular-nums;font-weight:600}
+.aurora>main{height:320px;gap:32px}
+.aurora .art{flex:none;width:304px;height:304px;border-radius:8px;background:url(../../assets/landscape.svg) center/cover}
+.aurora>main section{flex:1;min-width:0}
+.aurora .meta{gap:8px;color:var(--accent)}
+.aurora #status{flex:1;font:600 14px var(--font);white-space:normal;line-height:1.1}
+.aurora #shuffle{width:88px;font-size:15px;gap:6px}
+.aurora .meta #like,.aurora .meta #add,.aurora #mute{background:none}
+.aurora #title{font-size:38px;letter-spacing:-1.4px;margin:0}
+.aurora #artist{margin:2px 0 6px;color:var(--muted);font-size:22px}
+.aurora .progress{font:16px var(--mono);color:var(--muted);gap:12px;margin:-6px 0 0}
+.aurora input[type=range]{flex:1;min-width:0;height:var(--tap);margin:0;appearance:none;background:transparent;cursor:pointer}
+.aurora input::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--value),var(--rail) var(--value))}
+.aurora input::-webkit-slider-thumb{appearance:none;background:var(--accent);width:20px;height:20px;border-radius:50%;margin-top:-7px}
+.aurora>main nav{justify-content:space-between;gap:8px;margin-top:2px}
+.aurora>main nav button{border-radius:50%;width:64px}
+.aurora>main nav #play{width:80px;height:80px;background:var(--accent);color:var(--active)}
+.aurora #play svg{width:34px;height:34px}
+.aurora #repeat{position:relative}
+.aurora #repeat span{position:absolute;right:10px;bottom:8px;font:bold 13px var(--font)}
+.aurora #shuffle[aria-pressed=true],.aurora #repeat[aria-pressed=true]{background:var(--accent);color:var(--active)}
+.aurora>footer{height:84px}
+.aurora #lists{width:190px;margin-right:auto}
+.aurora #vol{max-width:288px}
+.aurora output{width:54px;text-align:right}

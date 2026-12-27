@@ -35,7 +35,8 @@ function today(){
 }
 const stale=()=>weatherNow&&Date.now()-weatherNow.at>5400000
 async function loadWeather(){
- if(!live||document.hidden)return
+ if(!live){weatherNow=demoWeather();return paintHome()}
+ if(document.hidden)return
  try{
   const r=await fetch('/weather',{signal:AbortSignal.timeout(15000)})
   const data=r.ok?await r.json():null
@@ -56,6 +57,9 @@ function nowPlaying(root){
 function paintHome(){
  const box=q('.home')
  if(!box||homeView!=='main')return
+ const left=daysLeft(),warn=box.querySelector('.h-auth')
+ warn.hidden=left>14
+ if(left<=14)warn.textContent='El permiso de Spotify vence '+(left>1?'en '+left+' días':'pronto')+' · Renovar'
  box.querySelector('.h-date').textContent=today()
  box.querySelector('.h-clock').textContent=hhmm()
  const w=weatherNow,wx=box.querySelector('.h-wx')
@@ -69,7 +73,7 @@ function paintHome(){
  go.innerHTML=glyph(glyphs[playing?'pause':'play'])
  go.setAttribute('aria-label',playing?'Pausar':'Reproducir')
  go.disabled=!updated
- box.querySelector('.h-next').disabled=!state.device
+ box.querySelector('.h-next').disabled=!state.device||!!state.actions?.disallows?.skipping_next
 }
 function closeHome(){
  homeView=null
@@ -85,7 +89,7 @@ function showHome(view='main'){
  box.className='home'
  document.body.append(box)
  if(view==='weather')return weatherView(box)
- box.innerHTML='<div class="h-main"><div class="h-hero"><span class="h-date"></span><div class="h-clock"></div><button class="h-wx"><span></span><b></b><div><div class="h-label"></div><div class="h-soft"></div></div></button></div><div class="h-apps"></div><div class="h-now"><button class="h-open" aria-label="Abrir música"><div class="h-art"></div><div class="h-text"><span></span><span class="h-soft"></span></div></button><button class="h-key h-go"></button><button class="h-key h-next" aria-label="Siguiente">'+glyph(glyphs.next)+'</button></div></div>'
+ box.innerHTML='<div class="h-main"><div class="h-hero"><span class="h-date"></span><div class="h-clock"></div><button class="h-auth" hidden></button><button class="h-wx"><span></span><b></b><div><div class="h-label"></div><div class="h-soft"></div></div></button></div><div class="h-apps"></div><div class="h-now"><button class="h-open" aria-label="Abrir música"><div class="h-art"></div><div class="h-text"><span></span><span class="h-soft"></span></div></button><span class="brand" role="img" aria-label="Spotify"></span><button class="h-key h-go"></button><button class="h-key h-next" aria-label="Siguiente">'+glyph(glyphs.next)+'</button></div></div>'
  for(const [name,label,open] of [['music','Música',closeHome],['part','Clima',()=>showHome('weather')],['clock','Reloj',ambient],['gear','Ajustes',settings]]){
   const b=document.createElement('button')
   b.innerHTML=glyph(glyphs[name])+'<span>'+label+'</span>'
@@ -94,6 +98,7 @@ function showHome(view='main'){
  }
  box.querySelector('.h-wx').onclick=()=>showHome('weather')
  box.querySelector('.h-open').onclick=closeHome
+ box.querySelector('.h-auth').onclick=()=>location.assign('/spotify?renovar=1')
  box.querySelector('.h-go').onclick=()=>command(playing?'pause':'play')
  box.querySelector('.h-next').onclick=()=>command('next')
  paintHome()
@@ -114,7 +119,7 @@ function weatherView(box){
  const x=i=>22+i*59,y=t=>126-(t-low)/span*84
  const line=w.hours.map((h,i)=>x(i)+' '+y(h.temp)).join('L')
  // Weather values are rounded numbers or fixed labels from our own server.
- view.insertAdjacentHTML('beforeend','<div><div class="h-big">'+w.temp+'°'+glyph(glyphs[name])+'</div><div class="h-cond">'+label+'</div><span class="h-soft">Sensación '+w.feels+'° · Viento '+w.wind+' km/h</span></div><svg class="h-chart" viewBox="0 0 458 176" role="img" aria-label="Temperatura por hora"><path d="M'+line+'L'+x(w.hours.length-1)+' 142L22 142Z" fill="var(--h-accent)" opacity=".16" stroke="none"/><path d="M'+line+'" stroke="var(--h-accent)" stroke-width="4"/>'+w.hours.map((h,i)=>'<text x="'+x(i)+'" y="'+(y(h.temp)-13)+'" text-anchor="middle">'+h.temp+'°</text><text class="t" x="'+x(i)+'" y="168" text-anchor="middle">'+h.hour+' h</text>').join('')+'</svg><div class="h-days">'+w.days.map((d,i)=>{
+ view.insertAdjacentHTML('beforeend','<div><div class="h-big">'+w.temp+'°'+glyph(glyphs[name])+'</div><div class="h-cond">'+label+'</div><span class="h-soft">Sensación '+w.feels+'° · Viento '+w.wind+' km/h</span></div><svg class="h-chart" viewBox="0 0 458 176" role="img" aria-label="Temperatura por hora"><path d="M'+line+'L'+x(w.hours.length-1)+' 142L22 142Z" fill="var(--accent)" opacity=".16" stroke="none"/><path d="M'+line+'" stroke="var(--accent)" stroke-width="4"/>'+w.hours.map((h,i)=>'<text x="'+x(i)+'" y="'+(y(h.temp)-13)+'" text-anchor="middle">'+h.temp+'°</text><text class="t" x="'+x(i)+'" y="168" text-anchor="middle">'+h.hour+' h</text>').join('')+'</svg><div class="h-days">'+w.days.map((d,i)=>{
   const day=i?new Date(d.date+'T12:00').toLocaleDateString('es-CL',{weekday:'short'}).replace('.',''):'hoy'
   return '<div><span>'+day[0].toUpperCase()+day.slice(1)+'</span>'+glyph(glyphs[sky(d.code)[1]])+'<span>'+d.max+'° <span class="h-soft">'+d.min+'°</span></span></div>'
  }).join('')+'</div>')
@@ -131,7 +136,7 @@ function ambient(){
  const view=document.createElement('dialog')
  view.className='ambient scene-view'
  view.setAttribute('aria-label','Reloj. Toca para volver')
- view.innerHTML='<svg class="scene" viewBox="0 0 800 480" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset=".75" stop-color="var(--s2)"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h800v480H0z"/><circle fill="var(--sun)"/><path fill="var(--m1)" d="M0 268 70 226l52 26 88-66 64 48 58-28 84 58 74-50 70 32 92-74 66 52 82-42v230H0Z"/><path fill="#fff" opacity=".8" d="m210 186-30 23 18 5 12-9 14 12 14-6ZM652 172l-34 27 20 3 14-11 16 14 16-7Z"/><path fill="var(--m2)" d="M0 322c90-52 160-44 238-14 92-40 176-30 250 4 90-48 210-44 312-4v172H0Z"/><path fill="var(--city)" d="'+skyline+'"/><path stroke="var(--win)" stroke-width="4" stroke-dasharray="4 13" d="M98 326h12M98 342h12M228 320h20M346 280h12M346 300h12M346 320h12M480 312h16M622 320h18M730 330h16"/></svg><div class="s-top"><div><span class="h-date"></span><div class="h-clock"></div></div><div class="s-wx"><b></b><div></div><div></div></div></div><div class="s-foot"><div class="h-art"></div><div class="h-text"><span></span><span></span></div><span class="s-hint">Toca para volver</span></div>'
+ view.innerHTML='<svg class="scene" viewBox="0 0 800 480" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset=".75" stop-color="var(--s2)"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h800v480H0z"/><circle fill="var(--sun)"/><path fill="var(--m1)" d="M0 268 70 226l52 26 88-66 64 48 58-28 84 58 74-50 70 32 92-74 66 52 82-42v230H0Z"/><path fill="#fff" opacity=".8" d="m210 186-30 23 18 5 12-9 14 12 14-6ZM652 172l-34 27 20 3 14-11 16 14 16-7Z"/><path fill="var(--m2)" d="M0 322c90-52 160-44 238-14 92-40 176-30 250 4 90-48 210-44 312-4v172H0Z"/><path fill="var(--city)" d="'+skyline+'"/><path stroke="var(--win)" stroke-width="4" stroke-dasharray="4 13" d="M98 326h12M98 342h12M228 320h20M346 280h12M346 300h12M346 320h12M480 312h16M622 320h18M730 330h16"/></svg><div class="s-top"><div><span class="h-date"></span><div class="h-clock"></div></div><div class="s-wx"><b></b><div></div><div></div></div></div><div class="s-foot"><div class="h-art"></div><div class="h-text"><span></span><span></span></div><span class="brand" role="img" aria-label="Spotify"></span><span class="s-hint">Toca para volver</span></div>'
  document.body.append(view)
  function update(){
   const w=weatherNow,part=phase()
@@ -147,8 +152,8 @@ function ambient(){
   label.textContent=w?sky(w.code,w.day)[0]:''
   range.textContent=!w?'':stale()?'Dato de las '+hhmm(new Date(w.at)):w.place+' · '+w.days[0].min+'° a '+w.days[0].max+'°'
   const foot=view.querySelector('.s-foot')
-  const on=live&&!!state.item&&playing
-  foot.querySelector('.h-art').hidden=!on
+  const on=!!state.item&&playing
+  foot.querySelector('.h-art').hidden=foot.querySelector('.brand').hidden=!on
   if(on)nowPlaying(foot)
   else foot.querySelectorAll('.h-text span').forEach(s=>s.textContent='')
  }

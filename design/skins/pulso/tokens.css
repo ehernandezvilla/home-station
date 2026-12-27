@@ -1,0 +1,9 @@
+:root{
+ --base:#101016; --panel:#24242c; --ink:#fafafa; --muted:#d3d3de;
+ --accent:#e0ff36; --active:#101016; --hero:#223afa; --tile:#223afa; --rail:#48484e;
+ --radius:0px; --font:Arial,sans-serif;
+ --dusk-sky:#2a1fb8; --dusk-low:#5f6bff; --dusk-sun:#e0ff36; --dusk-far:#1a2cc9; --dusk-near:#141f8c; --dusk-city:#0c1360;
+ --day-sky:#223afa; --day-low:#3d55ff; --day-sun:#e0ff36; --day-far:#1a2cc9; --day-near:#141f8c; --day-city:#0c1360;
+ --night-sky:#08091c; --night-low:#1a2590; --night-sun:#e0ff36; --night-far:#131c78; --night-near:#0e1458; --night-city:#080b30;
+ --night-window:#e0ff36;
+}

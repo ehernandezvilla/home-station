@@ -1,6 +1,6 @@
 ﻿# Home Station
 
-Control táctil de Spotify Premium para otro dispositivo. Abrir `index.html` para probar la maqueta sin audio ni credenciales. Pulso es el diseño inicial. Toca PULSO ▾ arriba a la izquierda o Aurora ▾ arriba a la izquierda para cambiar de diseño. El navegador recuerda el tema. La reproducción simulada y los favoritos se conservan durante la sesión al cambiar de tema. Los tokens activos están en panel/*.tokens.css. Las propuestas originales siguen en propuestas/.
+Control táctil de Spotify Premium para una Raspberry Pi. Abrir `index.html` muestra una demo sin audio ni credenciales. Hay tres diseños: Pulso, Aurora y Clásico. El botón con el nombre del diseño, arriba a la izquierda, pasa al siguiente y el navegador lo recuerda. Los tokens y la guía para agregar otro diseño están en [design/README.md](design/README.md).
 
 ## Primera versión
 
@@ -22,7 +22,7 @@ Para usar directamente la salida micro-HDMI de la Pi, verificar la conexión del
 
 ## Ampliaciones
 
-La maqueta anterior con el selector de apps queda en panel/demo-inicial.html. Para admitir instalaciones desde Inicio, añadir un catálogo con identificadores conocidos. El servicio local gestionará la instalación y apertura de apps web o nativas sin aceptar comandos arbitrarios del navegador. Al cerrar una app nativa se recuperará el panel. Evaluar un emulador al final y comprobar la compatibilidad con la versión elegida del sistema.
+Para admitir instalaciones desde Inicio, añadir un catálogo con identificadores conocidos. El servicio local gestionará la instalación y apertura de apps web o nativas sin aceptar comandos arbitrarios del navegador. Al cerrar una app nativa se recuperará el panel. Evaluar un emulador al final y comprobar la compatibilidad con la versión elegida del sistema.
 
 Después de Spotify, medir el consumo conjunto de Pi y LCD para elegir batería según autonomía deseada. Revisar primero los sensores de presencia y luz disponibles. Reservar carcasa y perilla para el diseño físico final. Usar AliExpress para las compras de componentes.
 
@@ -31,11 +31,11 @@ Después de Spotify, medir el consumo conjunto de Pi y LCD para elegir batería 
 
 Con Node.js 22.12 o posterior, ejecutar `npm start` y abrir http://127.0.0.1:8787/spotify en el mismo PC. Si falta `.env`, copiar `.env.example` con ese nombre. Registrar http://127.0.0.1:8787/callback en el Dashboard y completar SPOTIFY_CLIENT_ID en `.env`. Se lee al iniciar la autorización. Usamos PKCE sin Client Secret.
 
-Tras autorizar, abrir http://127.0.0.1:8787/ para controlar Spotify. La demo aislada sigue en http://127.0.0.1:8787/?demo o abriendo index.html directamente. Para cerrar la sesión local, ir a /spotify y pulsar Desconectar.
+Tras autorizar, abrir http://127.0.0.1:8787/ para controlar Spotify. La demo sigue en http://127.0.0.1:8787/?demo o abriendo index.html directamente. Para cerrar la sesión local, ir a /spotify y pulsar Desconectar.
 
-El servidor conserva una sesión persistente por instalación. Vence tras 30 días sin uso y se renueva sola al usar el panel, hasta los 180 días que Spotify permite desde cada autorización. Después hay que vincular de nuevo. El navegador necesita su cookie HttpOnly. El token de renovación se cifra en .env.session con STATION_SESSION_KEY generada automáticamente en .env. Ambos archivos son privados. El token de acceso se renueva en memoria.
+El servidor conserva una sesión persistente por instalación. Vence tras 30 días sin uso y se renueva sola al usar el panel, hasta los 180 días que Spotify permite desde cada autorización. Después hay que vincular de nuevo. Desde 14 días antes, Inicio muestra un aviso para renovar, y Ajustes indica siempre la fecha. El navegador necesita su cookie HttpOnly. El token de renovación se cifra en .env.session con STATION_SESSION_KEY generada automáticamente en .env. Ambos archivos son privados. El token de acceso se renueva en memoria.
 
-En Pulso, pulsa PLAYLISTS para ver la lista completa. El selector de dispositivo de ambos temas también abre la página de cuenta. El progreso se actualiza localmente cada segundo y el estado se consulta cada seis segundos con el panel visible. La onda de Pulso es decorativa. El control de volumen depende del dispositivo.
+El progreso se actualiza localmente cada segundo y el estado se consulta cada seis segundos con el panel visible. La onda de Pulso y el espectro de Clásico son decorativos. El control de volumen depende del dispositivo.
 
 
 ## Seguimiento y uso táctil
@@ -70,13 +70,36 @@ Respaldar ~/home-station, extraer el paquete encima con el mismo comando tar y r
 Desde Git Bash, en la raíz del proyecto. Solo incluye archivos seguidos por git:
 
 ```bash
-git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html kanban.html tablero.js README.md 'panel/*.js' 'panel/*.css' 'panel/*.svg' panel/spotify.html \
+git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html kanban.html tablero.js README.md 'panel/*.js' 'panel/*.css' 'design/*' panel/spotify.html \
   | tar --owner=0 --group=0 -czf home-station-pi.tar.gz -T -
 ```
 
 ## Biblioteca
 
-Playlists muestra las listas creadas o guardadas en la cuenta. Artistas muestra los que sigue la cuenta y sus álbumes, y requiere el permiso user-follow-read. Las sesiones anteriores a ese permiso deben vincularse de nuevo. Me gusta muestra las canciones guardadas y, como Spotify no permite reproducirlas como lista, envía hasta 50 desde la elegida.
+Arriba hay cuatro pestañas:
+
+- **Playlists:** las creadas o guardadas en la cuenta.
+- **Artistas:** los que sigue la cuenta, con sus álbumes.
+- **Me gusta:** las canciones guardadas.
+- **Más:** álbumes guardados, podcasts, lo escuchado hace poco y los favoritos.
+
+El botón ⋯ de cada canción permite reproducirla, agregarla a la cola o agregarla a una playlist propia o colaborativa. En el reproductor, + agrega la canción que suena a una playlist. La cola muestra lo que viene, pero Spotify no permite saltar a una posición ni quitar canciones desde otras apps.
+
+Spotify no reproduce como lista Me gusta, lo reciente ni los favoritos, así que se envían hasta 50 canciones desde la elegida. Su documentación tampoco confirma la reproducción de episodios desde otras apps.
+
+### Permisos
+
+Las sesiones autorizadas antes de estas funciones deben vincularse una vez más. El panel lo pide al abrir una sección que lo necesite.
+
+| Permiso | Uso |
+|---|---|
+| streaming | Reproducir en la Pi |
+| user-read-playback-state, user-modify-playback-state | Ver y controlar la música, la cola y los modos |
+| playlist-read-private, playlist-read-collaborative | Ver las playlists |
+| playlist-modify-private, playlist-modify-public | Agregar canciones a playlists |
+| user-library-read, user-library-modify | Me gusta, álbumes y podcasts |
+| user-follow-read | Artistas seguidos |
+| user-read-recently-played, user-top-read | Lo reciente y los favoritos |
 
 ### Restricciones de Spotify
 
