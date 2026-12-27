@@ -40,7 +40,7 @@ Tras autorizar, abrir http://127.0.0.1:8787/ para controlar Spotify. La demo sig
 
 El servidor conserva una sesión persistente por instalación. Vence tras 30 días sin uso y se renueva sola al usar el panel, hasta los 180 días que Spotify permite desde cada autorización. Después hay que vincular de nuevo. Desde 14 días antes, Inicio muestra un aviso para renovar, y Ajustes indica siempre la fecha. El navegador necesita su cookie HttpOnly. El token de renovación se cifra en .env.session con STATION_SESSION_KEY generada automáticamente en .env. Ambos archivos son privados. El token de acceso se renueva en memoria.
 
-El progreso se actualiza localmente cada segundo y el estado se consulta cada seis segundos con el panel visible. La onda de Pulso y el espectro de Winamp son decorativos. El control de volumen depende del dispositivo.
+El progreso se actualiza localmente cada segundo y el estado se consulta cada seis segundos con el panel visible. La onda de Pulso y el espectro de WinClásico son decorativos. El control de volumen depende del dispositivo.
 
 ## Biblioteca
 

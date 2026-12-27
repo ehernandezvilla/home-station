@@ -38,7 +38,7 @@ function observed(action,value,before,after){
  switch(action){
   case 'repeat':return after.repeat_state===value
   case 'shuffle':return after.shuffle_state===(value==='true')
-  case 'play':return after.is_playing===true
+  case 'play':case 'pick':case 'jump':return after.is_playing===true
   case 'pause':return after.is_playing===false
   case 'next':case 'previous':return !!after.item?.uri&&!!before.item?.uri&&before.item.uri!==after.item.uri
   case 'volume':return after.device?.volume_percent===Number(value)

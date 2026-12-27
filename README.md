@@ -4,7 +4,7 @@ Una estación táctil para Raspberry Pi con Spotify, clima y reloj, y diseños q
 
 *Touch home station for Raspberry Pi: Spotify, weather and clock with swappable skins. Vanilla JS + Node.js, running in Chromium kiosk mode. Docs are in Spanish; issues and PRs in English are welcome.*
 
-![Reproductor con el diseño Winamp](docs/img/winamp.png)
+![Reproductor con el diseño WinClásico](docs/img/winclasico.png)
 
 | Inicio | Aurora | Pulso |
 |---|---|---|
@@ -18,7 +18,7 @@ Una estación táctil para Raspberry Pi con Spotify, clima y reloj, y diseños q
 - **Biblioteca:** playlists, artistas, álbumes, podcasts, historial, búsqueda, cola y favoritos.
 - **Clima:** ahora, por hora y a cinco días, con Open-Meteo.
 - **Reloj:** paisaje que cambia con el día, o [tus imágenes y videos](fondos/README.md).
-- **Diseños:** Pulso, Aurora y Winamp. Puedes [crear otro](design/README.md).
+- **Diseños:** Pulso, Aurora y WinClásico. Puedes [crear otro](design/README.md).
 
 ## Probar la demo
 
@@ -69,4 +69,4 @@ Diseños, secciones nuevas, soporte para otras pantallas, traducciones y correcc
 
 El código está bajo la [licencia MIT](LICENSE). No cubre los logos de Spotify de `design/assets/`, que pertenecen a Spotify y se usan según sus [normas de marca](https://developer.spotify.com/documentation/design). El generador de QR conserva [sus licencias](QR-LICENSE.txt). El clima es de [Open-Meteo](https://open-meteo.com/), bajo CC BY 4.0.
 
-El uso de Spotify está sujeto a sus [condiciones para desarrolladores](https://developer.spotify.com/terms), que limitan los usos comerciales. Proyecto independiente, sin relación con Spotify ni con Winamp. El diseño Winamp es un homenaje con dibujo propio.
+El uso de Spotify está sujeto a sus [condiciones para desarrolladores](https://developer.spotify.com/terms), que limitan los usos comerciales. Proyecto independiente, sin relación con Spotify. WinClásico es un homenaje a los reproductores de escritorio de los 90, con dibujo propio.
