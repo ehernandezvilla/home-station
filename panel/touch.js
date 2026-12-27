@@ -9,6 +9,34 @@ for(const event of ['pointerdown','keydown','input'])document.addEventListener(e
 setInterval(()=>{
  if(!document.hidden&&prefs.minutes&&Date.now()-idleSince>=prefs.minutes*60000)ambient()
 },1000)
+// Táctil resistivo: marca el botón al instante, ignora rebotes y perdona al dedo que resbala.
+let press=null,last=null,lifted=0,bounce=false,forged=0
+const unmark=()=>document.querySelectorAll('button.tap').forEach(b=>b.classList.remove('tap'))
+document.addEventListener('pointerdown',event=>{
+ const b=event.target.closest?.('button')
+ bounce=Date.now()-lifted<90&&!!last?.b.contains(event.target)
+ press=b&&!b.disabled&&!bounce?{b,x:event.clientX,y:event.clientY,clicked:false}:null
+ unmark()
+ if(press)b.classList.add('tap')
+},true)
+document.addEventListener('pointerup',event=>{
+ const p=press
+ press=null
+ lifted=Date.now()
+ setTimeout(unmark,140)
+ if(!p||Math.hypot(event.clientX-p.x,event.clientY-p.y)>36)return
+ setTimeout(()=>{
+  if(!p.clicked&&p.b.isConnected&&!p.b.disabled){forged=Date.now();p.b.click()}
+ },60)
+ last=p
+},true)
+document.addEventListener('pointercancel',()=>{press=null;unmark()},true)
+document.addEventListener('click',event=>{
+ if(!event.isTrusted||!event.detail)return
+ if(bounce||Date.now()-forged<150){event.preventDefault();event.stopImmediatePropagation();return}
+ if(last?.b.contains(event.target))last.clicked=true
+},true)
+document.addEventListener('contextmenu',event=>event.preventDefault())
 function settings(){
  const box=document.createElement('dialog')
  box.className='preferences'

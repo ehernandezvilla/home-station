@@ -50,7 +50,8 @@ skins.nombre={
  ownPlay:true,      // opcional: el diseño dibuja #play por su cuenta
  mount(){},         // opcional: una vez, al mostrarse
  paint(vista){},    // opcional: con cada cambio de estado
- tick(t,duracion){} // opcional: cada segundo, en segundos
+ tick(t,duracion){}, // opcional: cada segundo, en segundos
+ frame(sonando){}    // opcional: 5 veces por segundo, solo con el reproductor a la vista
 }
 ```
 
@@ -70,7 +71,7 @@ El núcleo conecta los elementos por su identificador:
 
 - Botones y deslizadores de 64 × 64 px como mínimo, dentro de la pantalla y sin superponerse.
 - Texto legible sobre su fondo y estados `disabled` y `aria-pressed` visibles.
-- Animar solo `transform`, `opacity` o `clip-path`, y poco: corre en una Raspberry Pi 4.
+- Animar con `frame()`, no con animaciones CSS continuas: en una Raspberry Pi 4 el espectro en CSS ocupaba un núcleo completo y hacía lento el táctil.
 - [Normas de marca de Spotify](https://developer.spotify.com/documentation/design): mostrar su logo sin modificar, de 70 px de ancho o más; no recortar, deformar ni tapar las portadas; esquinas de portada de 4 a 8 px, y permitir leer los títulos completos.
 - No usar `iframe` ni vaciar el `body`: el reproductor de Spotify vive en un `iframe` que se conserva al cambiar de diseño.
 - No sincronizar animaciones con el audio. El espectro y la onda son decorativos.
