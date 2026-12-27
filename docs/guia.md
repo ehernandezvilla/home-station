@@ -108,7 +108,7 @@ Music/Playlists/Para cocinar/Canción.mp3
 
 Las carpetas definen artista, álbum y playlist. El título y el número de pista salen de las etiquetas del archivo o, si faltan, de su nombre. La carátula sale de `cover.jpg` o `cover.png` en la carpeta del álbum, o de la que traiga el archivo.
 
-Para copiar desde Windows, arrastrar carpetas de artistas o de playlists sobre `agregar-musica.cmd`. Usa el mismo `pi-host.txt` y la misma clave que [Vincular desde otro equipo](#vincular-desde-otro-equipo). También sirve una memoria USB. Los archivos nuevos aparecen solos. Si la carpeta está en un disco de red, tocar ↻ en la biblioteca.
+Para copiar desde Windows, arrastrar carpetas de artistas o de playlists sobre `agregar-musica.cmd`. Usa el mismo `pi-host.txt` y la misma clave que [Vincular desde otro equipo](#vincular-desde-otro-equipo). También sirve una memoria USB. Los archivos nuevos aparecen solos en unos 10 segundos. Si la carpeta está en un disco de red, tocar ↻ en la biblioteca.
 
 Las colas de Spotify y Mi música son independientes. Al reproducir en una, la otra se pausa si sonaba en la Pi. Lo que suene en otro equipo, como un Echo, no se toca. Sin cuenta o sin sesión, /spotify muestra Usar Mi música.
 

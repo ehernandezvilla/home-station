@@ -184,7 +184,7 @@ async function backdropMenu(){
  function paint(){
   box.querySelector('section').replaceChildren(...options.slice(page*6,page*6+6).map(o=>{
    const b=document.createElement('button'),name=document.createElement('span')
-   name.textContent=o.label
+   name.textContent=o.file?.video?'▶ '+o.label:o.label
    b.setAttribute('aria-pressed',o.value===(prefs.background||''))
    if(o.file){const el=media(o.file,()=>{});el.autoplay=false;b.append(el)}
    b.append(name)
