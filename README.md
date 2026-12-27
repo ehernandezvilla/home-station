@@ -14,6 +14,8 @@ Una estación táctil para Raspberry Pi con Spotify, clima y reloj, y diseños q
 
 - **Spotify:** controla Spotify Premium en la propia Pi o en otros equipos, como un Echo.
 - **Mi música:** tus archivos MP3, FLAC, AAC, OGG, Opus y WAV, sin internet ni cuenta. Usa [MPD](https://www.musicpd.org) como motor. Ver [cómo instalarla](docs/guia.md#mi-música).
+- **Juegos:** tus juegos de Super Nintendo con un mando Bluetooth o USB. Usa [RetroArch](https://www.retroarch.com) y Snes9x. Ver [cómo instalarla](docs/guia.md#juegos).
+- **Estado del equipo:** procesador, temperatura y memoria en Inicio. Al tocarlos se ven también el disco y la alimentación.
 - **Salida de audio:** Bluetooth, HDMI, 3,5 mm o USB.
 - **Biblioteca:** playlists, artistas, álbumes, podcasts, historial, búsqueda, cola y favoritos.
 - **Clima:** ahora, por hora y a cinco días, con Open-Meteo.
@@ -54,6 +56,8 @@ Es una aplicación web local, sin dependencias ni compilación. Un servidor Node
 |---|---|
 | `server.mjs`, `api.mjs`, `session.mjs` | Servidor, acciones de Spotify permitidas y sesión cifrada |
 | `musica.mjs`, `musica.sh` | Mi música: conexión con MPD e instalador |
+| `sistema.mjs` | Estado del equipo |
+| `juegos.mjs`, `juegos.sh` | Juegos: lista, apertura de RetroArch e instalador |
 | `weather.mjs`, `bluetooth.mjs`, `salidas.mjs`, `pairing.mjs`, `fondos.mjs` | Clima, parlantes, salidas con cable, vinculación y fondos |
 | `panel/` | Pantallas y controles |
 | `design/` | [Tokens, contrato y diseños](design/README.md) |

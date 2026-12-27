@@ -11,6 +11,7 @@ const glyphs={
  snow:[cloudShape,'M8 21h.01M12 22.500h.01M16 21h.01'],
  storm:[cloudShape,'M13 14l-2.500 4h3.500L11.500 22.500'],
  disc:['<circle cx="12" cy="12" r="9.5"/>','<circle cx="12" cy="12" r="2.500"/>','M12 5.500a6.500 6.500 0 0 1 6.500 6.500'],
+ pad:['M7 7.500h10a5 5 0 0 1 4.900 6l-.700 3.300a2.300 2.300 0 0 1-4 .900L15.200 15.500H8.800L6.800 17.700a2.300 2.300 0 0 1-4-.900l-.700-3.300A5 5 0 0 1 7 7.500Z','M8 9.800v3.400M6.300 11.500h3.400M15 12.700h.01M17.300 10.700h.01'],
  clock:['<circle cx="12" cy="12" r="9.5"/>','M12 6.500V12l4 2.500'],
  gear:['M4 7h9M17 7h3M4 17h3M11 17h9','<circle cx="15" cy="7" r="2.200"/>','<circle cx="9" cy="17" r="2.200"/>'],
  house:['M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-5.500h4V20'],
@@ -90,13 +91,14 @@ function showHome(view='main'){
  box.className='home'
  document.body.append(box)
  if(view==='weather')return weatherView(box)
- box.innerHTML='<div class="h-main"><div class="h-hero"><span class="h-date"></span><div class="h-clock"></div><button class="h-auth" hidden></button><button class="h-wx"><span></span><b></b><div><div class="h-label"></div><div class="h-soft"></div></div></button></div><div class="h-apps"></div><div class="h-now"><button class="h-open" aria-label="Abrir música"><div class="h-art"></div><div class="h-text"><span></span><span class="h-soft"></span></div></button><span class="brand" role="img" aria-label="Spotify"></span><button class="h-key h-go"></button><button class="h-key h-next" aria-label="Siguiente">'+glyph(glyphs.next)+'</button></div></div>'
- for(const [name,label,open] of [['music','Spotify',()=>{setSource('spotify');closeHome()}],['disc','Mi música',()=>{setSource('local');closeHome();if(!state.item)localLibrary()}],['part','Clima',()=>showHome('weather')],['clock','Reloj',ambient],['gear','Ajustes',settings]]){
+ box.innerHTML='<div class="h-main"><div class="h-hero"><span class="h-date"></span><div class="h-clock"></div><button class="h-auth" hidden></button><button class="h-sys" hidden></button><button class="h-wx"><span></span><b></b><div><div class="h-label"></div><div class="h-soft"></div></div></button></div><div class="h-apps"></div><div class="h-now"><button class="h-open" aria-label="Abrir música"><div class="h-art"></div><div class="h-text"><span></span><span class="h-soft"></span></div></button><span class="brand" role="img" aria-label="Spotify"></span><button class="h-key h-go"></button><button class="h-key h-next" aria-label="Siguiente">'+glyph(glyphs.next)+'</button></div></div>'
+ for(const [name,label,open] of [['music','Spotify',()=>{setSource('spotify');closeHome()}],['disc','Mi música',()=>{setSource('local');closeHome();if(!state.item)localLibrary()}],['part','Clima',()=>showHome('weather')],['clock','Reloj',ambient],['pad','Juegos',gamesMenu],['gear','Ajustes',settings]]){
   const b=document.createElement('button')
   b.innerHTML=glyph(glyphs[name])+'<span>'+label+'</span>'
   b.onclick=open
   box.querySelector('.h-apps').append(b)
  }
+ box.querySelector('.h-sys').onclick=machineMenu
  box.querySelector('.h-wx').onclick=()=>showHome('weather')
  box.querySelector('.h-open').onclick=closeHome
  dressSource()
@@ -104,6 +106,8 @@ function showHome(view='main'){
  box.querySelector('.h-go').onclick=()=>command(playing?'pause':'play')
  box.querySelector('.h-next').onclick=()=>command('next')
  paintHome()
+ paintMachine()
+ loadMachine()
 }
 function weatherView(box){
  const w=weatherNow

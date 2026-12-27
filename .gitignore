@@ -7,6 +7,8 @@ node_modules/
 fondos/*
 !fondos/README.md
 pi-host.txt
+*.sfc
+*.smc
 
 # Seguimiento interno: solo en el PC
 kanban.html

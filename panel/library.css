@@ -50,3 +50,4 @@
 .wide .outputs-list>div{grid-column:1/3}
 .live .wide .outputs-list button{display:block;height:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .outputs-head .account[hidden]+.dismiss{margin-left:auto}
+.g-pad{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -78,7 +78,7 @@ Las sesiones autorizadas antes de estas funciones deben vincularse una vez más.
 
 ## Inicio, clima y reposo
 
-El panel conectado abre en Inicio, con hora, clima, música en curso y accesos a Spotify, Mi música, Clima, Reloj y Ajustes. Es una capa sobre el reproductor, por lo que la música no se corta al cambiar de pantalla. Desde el reproductor se vuelve con el botón de la casa, que reemplaza al engranaje. Ajustes está en Inicio.
+El panel conectado abre en Inicio, con hora, clima, música en curso y accesos a Spotify, Mi música, Clima, Reloj, Juegos y Ajustes. Es una capa sobre el reproductor, por lo que la música no se corta al cambiar de pantalla. Desde el reproductor se vuelve con el botón de la casa, que reemplaza al engranaje. Ajustes está en Inicio.
 
 El reposo muestra un paisaje de Santiago que cambia con el amanecer, el atardecer y las nubes. Se activa desde Reloj o tras la inactividad definida en Ajustes, donde Nunca es el valor inicial.
 
@@ -112,6 +112,25 @@ Para copiar desde Windows, arrastrar carpetas de artistas o de playlists sobre `
 
 Las colas de Spotify y Mi música son independientes. Al reproducir en una, la otra se pausa si sonaba en la Pi. Lo que suene en otro equipo, como un Echo, no se toca. Sin cuenta o sin sesión, /spotify muestra Usar Mi música.
 
+## Estado del equipo
+
+Inicio muestra el uso del procesador, la temperatura y la memoria, cada 5 segundos y solo mientras está a la vista. Al tocarlos se abre el detalle, con el disco, la alimentación y el tiempo encendida. Avisa si el voltaje es bajo, si la temperatura llega a 80 °C o si la Pi limita su velocidad. Los datos no salen del equipo ni se guardan.
+
+## Juegos
+
+Abre juegos de Super Nintendo a pantalla completa, encima del panel. El motor es [RetroArch](https://www.retroarch.com) con el núcleo Snes9x, que se instalan aparte. Snes9x es gratuito solo para uso no comercial. En la Pi:
+
+```bash
+cd ~/home-station
+bash juegos.sh
+```
+
+Los archivos .sfc, .smc o .zip van en `~/Juegos`. Otra carpeta se define con STATION_GAMES en .env. Desde Windows, arrastrarlos sobre `agregar-juego.cmd`. Una imagen con el mismo nombre del juego, en JPG, PNG o WebP, se usa como carátula. El proyecto no incluye juegos: usa copias propias o juegos libres.
+
+Para vincular un mando, ponerlo en modo emparejamiento y usar Juegos → Mandos → Buscar mando. Después se reconecta al encenderlo. Un mando USB no necesita vinculación.
+
+Para salir, pulsar Select + Start en el mando (Vista + Menú en uno de Xbox) o mantener el dedo 2 segundos en la pantalla. La partida se guarda al salir y continúa ahí la próxima vez. Al abrir un juego se pausa la música que suene en la Pi. Con un parlante Bluetooth el sonido puede llegar con retraso; con cable no ocurre.
+
 ## Audio en la Pi y Bluetooth
 
 Tocar el dispositivo en la parte superior abre Salida de audio. Esta Raspberry reproduce en la propia Pi mediante Spotify Web Playback SDK, que requiere Premium, el permiso streaming y Widevine en Chromium. Si no hay otra salida activa, por ejemplo tras reiniciar, basta con tocar reproducir o elegir una canción para activarla.
@@ -131,5 +150,4 @@ El QR está desactivado por defecto. Solo al definir PAIR_HTTPS_ORIGIN como orig
 ## Ideas para después
 
 - Letras por HDMI. La API de Spotify no las entrega y no se integran letras externas sincronizadas. Habría que evaluar la app oficial en una segunda pantalla. Ver [política de Spotify](https://developer.spotify.com/policy).
-- Emulador de SNES con mando Bluetooth.
-- Sensores de presencia y luz, batería, carcasa y perilla.
+- Batería y carcasa.

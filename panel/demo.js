@@ -48,3 +48,9 @@ async function demoMusic(action,p,method){
  const all=groups.size?[...groups.values()]:inside,size=groups.size?6:4
  return {total:all.length,songs:demoFiles.length,items:all.slice(+at,+at+size)}
 }
+let demoGame=null
+function demoGames(action,value){
+ if(action==='start'){demoGame=value;setTimeout(()=>{demoGame=null},4000)}
+ if(action==='stop')demoGame=null
+ return {ready:true,pads:['Mando de ejemplo'],playing:demoGame,problem:'',games:['Carrera lunar','Isla perdida','Torre de cristal'].map(name=>({file:name+'.sfc',name,cover:null}))}
+}
