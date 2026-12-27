@@ -10,9 +10,9 @@ if(!secret){
 }
 const key=Buffer.from(secret,'hex')
 const hash=id=>createHash('sha256').update(id).digest('hex')
-export function save(id,{client,refresh,until,scope}){
+export function save(id,{client,refresh,until,scope,since}){
  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv)
- const encrypted=Buffer.concat([cipher.update(JSON.stringify({id:hash(id),client,refresh,until,scope})),cipher.final()])
+ const encrypted=Buffer.concat([cipher.update(JSON.stringify({id:hash(id),client,refresh,until,scope,since})),cipher.final()])
  writeFileSync(file,Buffer.concat([iv,cipher.getAuthTag(),encrypted]),{mode:0o600})
 }
 export function restore(id){
@@ -24,5 +24,15 @@ export function restore(id){
  const session=JSON.parse(Buffer.concat([decipher.update(data.subarray(28)),decipher.final()]))
  if(session.until>Date.now()&&session.id===hash(id))return {...session,expiry:0}
  }catch{}
+}
+const day=86400000
+// Use extends the session, up to Spotify's 180 days from authorization.
+export function extend(id,s){
+ const since=s.since??s.until-30*day
+ const until=Math.min(Date.now()+30*day,since+180*day)
+ if(until-s.until<day)return
+ save(id,{...s,since,until})
+ Object.assign(s,{since,until})
+ return Math.floor((until-Date.now())/1000)
 }
 export function forget(id){if(restore(id))unlinkSync(file)}

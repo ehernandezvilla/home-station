@@ -33,7 +33,7 @@ Con Node.js 22.12 o posterior, ejecutar `npm start` y abrir http://127.0.0.1:878
 
 Tras autorizar, abrir http://127.0.0.1:8787/ para controlar Spotify. La demo aislada sigue en http://127.0.0.1:8787/?demo o abriendo index.html directamente. Para cerrar la sesión local, ir a /spotify y pulsar Desconectar.
 
-El servidor conserva una sesión persistente por instalación durante un máximo de 30 días. El navegador necesita su cookie HttpOnly. El token de renovación se cifra en .env.session con STATION_SESSION_KEY generada automáticamente en .env. Ambos archivos son privados. El token de acceso se renueva en memoria.
+El servidor conserva una sesión persistente por instalación. Vence tras 30 días sin uso y se renueva sola al usar el panel, hasta los 180 días que Spotify permite desde cada autorización. Después hay que vincular de nuevo. El navegador necesita su cookie HttpOnly. El token de renovación se cifra en .env.session con STATION_SESSION_KEY generada automáticamente en .env. Ambos archivos son privados. El token de acceso se renueva en memoria.
 
 En Pulso, pulsa PLAYLISTS para ver la lista completa. El selector de dispositivo de ambos temas también abre la página de cuenta. El progreso se actualiza localmente cada segundo y el estado se consulta cada seis segundos con el panel visible. La onda de Pulso es decorativa. El control de volumen depende del dispositivo.
 

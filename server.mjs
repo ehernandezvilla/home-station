@@ -1,6 +1,6 @@
 import {bluetooth} from './bluetooth.mjs'
 import {pairing} from './pairing.mjs'
-﻿import {save,restore,forget} from './session.mjs'
+﻿import {save,restore,forget,extend} from './session.mjs'
 import {endpoint,request,scopes} from './api.mjs'
 ﻿import {createServer} from 'node:http'
 import {randomBytes,createHash} from 'node:crypto'
@@ -31,6 +31,11 @@ async function renew(key,s){
  if(s.expiry>Date.now())return
  s.pending??=exchange(s,{grant_type:'refresh_token',refresh_token:s.refresh})
  .then(()=>{if(sessions.get(key)===s)save(key,s)})
+ .catch(e=>{
+  // Expired or revoked: only a new authorization helps.
+  if(e.reason==='invalid_grant'&&sessions.get(key)===s){forget(key);sessions.delete(key)}
+  throw e
+ })
  .finally(()=>{delete s.pending})
  return s.pending
 }
@@ -69,6 +74,8 @@ createServer(async(req,res)=>{
  if(!s?.refresh||s.until<=Date.now())return send(401)
  if(s.retry>Date.now())return send(429,JSON.stringify({retry:s.retry}))
  await renew(key,s)
+ const age=extend(key,s)
+ if(age)res.setHeader('Set-Cookie','station='+key+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+age)
  const result=await request(s,route)
  if(result.error===401)s.expiry=0
  return send(result.error||200,JSON.stringify(result.error?{...result,retry:s.retry}:result),'application/json')
