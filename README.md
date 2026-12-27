@@ -42,7 +42,7 @@ En Pulso, pulsa PLAYLISTS para ver la lista completa. El selector de dispositivo
 
 Abrir [el tablero interno](kanban.html) directamente o desde Ajustes. Los hitos están en tablero.js y la vista comprueba cambios cada 15 segundos. Los estados se actualizan al trabajar en el proyecto.
 
-En Pulso o Aurora, tocar el engranaje para configurar el teclado y el reloj tras 1, 5 o 15 minutos de inactividad. El modo Nunca está seleccionado de forma inicial. El reloj se cierra con un toque y no apaga la retroiluminación. El teclado se ofrece en la búsqueda y el filtro de la biblioteca del reproductor conectado. La autorización externa de Spotify usa su propia interfaz.
+En Inicio, tocar Ajustes para configurar el teclado y el reloj tras 1, 5 o 15 minutos de inactividad. El modo Nunca está seleccionado de forma inicial. El reloj se cierra con un toque y no apaga la retroiluminación. El teclado se ofrece en la búsqueda y el filtro de la biblioteca del reproductor conectado. La autorización externa de Spotify usa su propia interfaz.
 
 ## Instalación en la Pi
 
@@ -73,6 +73,14 @@ Desde Git Bash, en la raíz del proyecto. Solo incluye archivos seguidos por git
 git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html kanban.html tablero.js README.md 'panel/*.js' 'panel/*.css' 'panel/*.svg' panel/spotify.html \
   | tar --owner=0 --group=0 -czf home-station-pi.tar.gz -T -
 ```
+
+## Inicio, clima y reposo
+
+El panel conectado abre en Inicio, con hora, clima, música en curso y accesos a Música, Clima, Reloj y Ajustes. Es una capa sobre el reproductor, por lo que la música no se corta al cambiar de pantalla. Desde el reproductor se vuelve con el botón de la casa, que reemplaza al engranaje. Ajustes está en Inicio.
+
+El reposo muestra un paisaje de Santiago que cambia con el amanecer, el atardecer y las nubes. Se activa desde Reloj o tras la inactividad definida en Ajustes, donde Nunca es el valor inicial.
+
+weather.mjs consulta Open-Meteo como máximo cada 30 minutos, sin cuenta ni clave, con las coordenadas aproximadas de Santiago. Para otra comuna, cambiar ahí las coordenadas y el nombre. Sin red se conserva el último dato y, si es antiguo, se muestra su hora. Datos de [Open-Meteo](https://open-meteo.com/) bajo CC BY 4.0.
 
 ## Audio en la Pi y Bluetooth
 

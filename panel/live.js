@@ -119,6 +119,7 @@ function display(){
  }
  q('output').textContent=fixed?'—':volume+'%'
  tickLive()
+ paintHome()
 }
 async function sync(){
  if(refreshing||pending||Date.now()<waitUntil)return
@@ -249,9 +250,15 @@ function bindLive(){
  q('#vol').onchange=e=>command('volume',e.target.value)
  q('#mute').onclick=()=>command('volume',volume?0:lastVolume)
  }
+ const house=q('.gear')
+ house.setAttribute('aria-label','Inicio')
+ house.innerHTML=glyph(glyphs.house)
+ house.onclick=()=>showHome()
  display()
+ if(homeView)showHome(homeView)
 }
 function startLive(){
+ loadWeather()
  connection('Conectando con Spotify…')
  sync().then(()=>playlists()).catch(e=>notice(e.message))
  setInterval(()=>{if(!document.hidden)sync()},6000)

@@ -6,23 +6,6 @@ function remember(){
 let idleSince=Date.now()
 function resetIdle(){idleSince=Date.now()}
 for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,resetIdle,true)
-function ambient(){
- if(document.querySelector('dialog[open],.ambient,.library'))return
- const view=document.createElement('dialog')
- view.className='ambient'
- view.innerHTML='<button aria-label="Volver al reproductor"><span></span><strong></strong><span>Toca para volver</span></button>'
- document.body.append(view)
- function update(){
-  const now=new Date()
-  view.firstChild.firstChild.textContent=now.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})
-  view.querySelector('strong').textContent=now.toTimeString().slice(0,5)
- }
- update()
- const timer=setInterval(update,1000)
- view.onclick=()=>view.close()
- view.onclose=()=>{resetIdle();clearInterval(timer);view.remove()}
- view.showModal()
-}
 setInterval(()=>{
  if(!document.hidden&&prefs.minutes&&Date.now()-idleSince>=prefs.minutes*60000)ambient()
 },1000)

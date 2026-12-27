@@ -1,3 +1,4 @@
+import {weather} from './weather.mjs'
 import {bluetooth} from './bluetooth.mjs'
 import {pairing} from './pairing.mjs'
 ﻿import {save,restore,forget,extend} from './session.mjs'
@@ -10,7 +11,7 @@ const origin='http://127.0.0.1:8787'
 const random=()=>randomBytes(32).toString('base64url')
 const config=()=>parseEnv(readFileSync(new URL('.env',import.meta.url),'utf8'))
 const files={'/kanban.html':'kanban.html','/tablero.js':'tablero.js','/index.html':'index.html','/':'index.html','/spotify':'panel/spotify.html'}
-for(const name of ['audio.js','touch.css','touch.js','library.css','library.js','live.js','player.js','pulso.css','pulso.tokens.css','aurora.css','aurora.tokens.css','landscape.svg','spotify.js'])files['/panel/'+name]='panel/'+name
+for(const name of ['home.js','home.css','audio.js','touch.css','touch.js','library.css','library.js','live.js','player.js','pulso.css','pulso.tokens.css','aurora.css','aurora.tokens.css','landscape.svg','spotify.js'])files['/panel/'+name]='panel/'+name
 const mime={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'}
 const sessions=new Map()
 setInterval(()=>{for(const [key,s] of sessions)if(s.until<Date.now())sessions.delete(key)},60000).unref()
@@ -52,6 +53,10 @@ createServer(async(req,res)=>{
  if(req.method==='GET'&&Object.hasOwn(files,path)){
  const file=files[path]
  return send(200,readFileSync(new URL(file,import.meta.url)),mime[file.split('.').pop()])
+ }
+ if(path==='/weather'){
+  if(req.method!=='GET')return send(405)
+  return send(200,JSON.stringify(await weather()),'application/json')
  }
  const key=req.headers.cookie?.match(/(?:^|; *)station=([\w-]+)/)?.[1]
  const s=sessions.get(key)||restore(key)

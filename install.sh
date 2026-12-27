@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 root=$(pwd -P)
 if [[ ${1:-} == --check ]]; then
-  for file in server.mjs session.mjs api.mjs panel/*.js tablero.js; do node --check "$file"; done
+  for file in *.mjs panel/*.js tablero.js; do node --check "$file"; done
   node -e 'if(!require("node:util").parseEnv) process.exit(1)'
   echo 'Archivos y runtime OK'
   exit

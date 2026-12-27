@@ -11,9 +11,6 @@ dialog.preferences::backdrop,dialog.ambient::backdrop{background:#000b}
 .preferences p{margin:10px 0}
 dialog.preferences button{width:auto;height:54px;background:#2b353b;color:white;font:600 18px system-ui;padding:0 18px;border:0}
 .preferences button[aria-pressed=true]{background:var(--accent,var(--acid));color:#101016}
-dialog.ambient{padding:0;width:800px;height:480px;background:#080b0c}
-dialog.ambient button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:none;color:#b1b8bf;width:100%;height:100%;font:22px system-ui}
-.ambient strong{font:600 138px/1 system-ui;letter-spacing:-6px;color:var(--accent,var(--acid))}
 .library .keypad{position:absolute;inset:auto 0 0;background:var(--base);padding:12px 14px 16px;display:grid;gap:9px;z-index:2}
 .keypad div{display:flex;justify-content:center;gap:8px}
 .library .keypad button{padding:0;flex:1;height:65px;max-width:72px;font-size:24px;border-radius:var(--round);text-transform:uppercase}

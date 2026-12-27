@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Station · Propuestas de inicio</title>
+<style>
+body{margin:0;background:#222326;color:white;font:17px/1.45 system-ui;padding:24px}header{max-width:1626px;margin:0 auto 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}h1{font-size:26px;margin:0 auto 0 0}
+button{font:inherit;color:white;background:#3a3b41;border:0;padding:12px 18px;border-radius:8px;cursor:pointer}button[aria-pressed=true]{background:white;color:#222326}
+main{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}article{min-width:0;width:min(800px,100%)}article div{overflow:hidden;aspect-ratio:5/3}iframe{border:0;width:800px;height:480px;transform-origin:top left;display:block}h2{font-size:22px;margin:8px 0 0}p{margin:2px 0 12px;color:#d0d0d6}
+</style>
+<header><h1>Pantalla de inicio</h1><button data-k="t" data-v="aurora">Aurora</button><button data-k="t" data-v="pulso">Pulso</button><button data-k="m" data-v="1">Con música</button><button data-k="m" data-v="0">Sin música</button></header>
+<main>
+<article><h2>A · Tablero</h2><p>Hora y clima a la izquierda, aplicaciones grandes a la derecha.</p><div><iframe title="Tablero" data-v="a"></iframe></div></article>
+<article><h2>B · Paisaje</h2><p>Santiago de fondo, hora enorme y todo lo demás en una barra.</p><div><iframe title="Paisaje" data-v="b"></iframe></div></article>
+<article><h2>C · Momentos</h2><p>La música y los ánimos primero. Hora y clima arriba.</p><div><iframe title="Momentos" data-v="c"></iframe></div></article>
+<article><h2>Clima</h2><p>Se abre al tocar el clima en cualquiera de las tres.</p><div><iframe title="Clima" data-v="clima"></iframe></div></article>
+</main>
+<script>
+{
+const s={t:'aurora',m:'1'}
+const draw=()=>{document.querySelectorAll('iframe').forEach(f=>f.src=`inicio.html?v=${f.dataset.v}&t=${s.t}&m=${s.m}`);document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',s[b.dataset.k]===b.dataset.v))}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{s[b.dataset.k]=b.dataset.v;draw()})
+const ro=new ResizeObserver(l=>l.forEach(e=>e.target.firstElementChild.style.transform=`scale(${e.contentRect.width/800})`))
+document.querySelectorAll('article div').forEach(d=>ro.observe(d));draw()
+}
+</script></html>
