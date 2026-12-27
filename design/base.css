@@ -10,6 +10,17 @@ svg.ic.line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;st
 /* Marca: Spotify pide su logo junto a portadas y títulos. Monocromo, 70px como mínimo. */
 .brand{display:inline-block;flex:none;width:88px;height:24px;background:url(assets/spotify-logo.svg) left center/contain no-repeat}
 dialog{background:var(--base);color:var(--ink);border:0;padding:20px;border-radius:var(--radius)}
+/* Botón de diseño: relleno para distinguirlo del encabezado, con zona táctil hasta la esquina. */
+.live .theme{position:relative;z-index:1;flex:none;white-space:nowrap}
+.live .theme::after{content:'';position:absolute;inset:-14px -4px -8px -24px}
+.live .theme:active{filter:brightness(.8)}
+.skin-menu{position:fixed;margin:0;width:290px;padding:8px;overflow:auto;background:var(--panel);box-shadow:0 0 0 2px var(--accent)}
+.skin-menu button{display:flex;align-items:center;gap:16px;width:100%;height:76px;padding:0 16px;background:none;border-radius:calc(var(--radius)*.7);font:600 22px var(--font);text-align:left}
+.skin-menu button+button{margin-top:6px}
+.skin-menu button:active{background:var(--rail)}
+.skin-menu i{flex:none;width:44px;height:44px;border-radius:calc(var(--radius)/3);box-shadow:0 0 0 2px #fff5}
+.skin-menu [aria-pressed=true]{background:var(--accent);color:var(--active)}
+.skin-menu [aria-pressed=true]::after{content:'✓';margin-left:auto;font-size:26px}
 dialog::backdrop{background:var(--backdrop)}
 #notice{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);max-width:760px;min-height:64px;background:#181818;color:white;font:18px system-ui;padding:16px;border-radius:calc(var(--radius)/2);box-shadow:0 0 0 2px var(--accent);z-index:9}
 @media(pointer:coarse){button:focus:not(:focus-visible){outline:none}}

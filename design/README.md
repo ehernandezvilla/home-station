@@ -37,13 +37,14 @@ Un diseño puede agregar tokens propios en su archivo. Los estilos de `panel/` u
 5. En `index.html`, agregar las dos hojas de estilo con `data-skin="<nombre>"` y `media="not all"`, y el script junto a los otros diseños.
 6. Reiniciar el servidor, que publica los archivos de `skins/` que encuentra al arrancar.
 
-El botón `.theme` recorre los diseños en el orden de los scripts. Para verlo sin cuenta de Spotify, abrir `index.html?skin=<nombre>` o `http://127.0.0.1:8787/?demo&skin=<nombre>`.
+El botón `.theme` abre una lista con los diseños registrados, en el orden de los scripts. El nuevo aparece ahí solo. Para verlo sin cuenta de Spotify, abrir `index.html?skin=<nombre>` o `http://127.0.0.1:8787/?demo&skin=<nombre>`.
 
 ## Contrato de skin.js
 
 ```js
 skins.nombre={
  label:'Nombre',
+ swatch:['#000','#fff'], // opcional: fondo y acento para la muestra de la lista
  html:'…',          // estructura del reproductor
  queue:true,        // opcional: pide la cola al cambiar de canción
  ownPlay:true,      // opcional: el diseño dibuja #play por su cuenta
@@ -71,6 +72,7 @@ El núcleo conecta los elementos por su identificador:
 - Texto legible sobre su fondo y estados `disabled` y `aria-pressed` visibles.
 - Animar solo `transform`, `opacity` o `clip-path`, y poco: corre en una Raspberry Pi 4.
 - [Normas de marca de Spotify](https://developer.spotify.com/documentation/design): mostrar su logo sin modificar, de 70 px de ancho o más; no recortar, deformar ni tapar las portadas; esquinas de portada de 4 a 8 px, y permitir leer los títulos completos.
+- No usar `iframe` ni vaciar el `body`: el reproductor de Spotify vive en un `iframe` que se conserva al cambiar de diseño.
 - No sincronizar animaciones con el audio. El espectro y la onda son decorativos.
 
 ## Comprobar

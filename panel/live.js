@@ -49,6 +49,7 @@ function observed(action,value,before,after){
   default:return false
  }
 }
+let revived=0
 async function command(action,value,device){
  if(pending)return
  if(!device&&updated&&!state.device&&['play',...starters].includes(action)){
@@ -65,6 +66,14 @@ async function command(action,value,device){
   if(action==='remove')likes.delete(value)
   await new Promise(resolve=>setTimeout(resolve,450))
  }catch(e){
+  // The local player can vanish while its id is remembered: create it again, once.
+  const here=action==='start'||action==='transfer'?value:device||(['play',...starters].includes(action)&&state.device?.id)
+  if(e.status===404&&stationDevice&&here===stationDevice&&Date.now()-revived>30000){
+   revived=Date.now()
+   stationDevice=null
+   pending=false
+   return startHere(id=>action==='play'||here===value?command('start',id):command(action,value,id))
+  }
   let confirmed=false
   if(!e.status||e.status>=500){
    await new Promise(resolve=>setTimeout(resolve,800))
@@ -256,7 +265,7 @@ function updateModes(){
 }
 function bindLive(){
  const on=(s,fn)=>{const el=q(s);if(el)el.onclick=fn}
- on('.theme',nextSkin)
+ on('.theme',skinMenu)
  on('.find-music',()=>library(null,true))
  on('.gear',()=>showHome())
  on('#back',()=>command('previous'))

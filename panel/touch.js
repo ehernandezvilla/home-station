@@ -12,7 +12,7 @@ setInterval(()=>{
 function settings(){
  const box=document.createElement('dialog')
  box.className='preferences'
- box.innerHTML='<div><strong>Ajustes</strong><button>Cerrar</button></div><p>Mostrar reloj tras inactividad</p><div class="timeout"></div><div><span>Teclado en pantalla</span><button class="kbd"></button></div><div><button class="now">Ver reloj</button><button class="project">Tablero ↗</button></div>'
+ box.innerHTML='<div><strong>Ajustes</strong><button>Cerrar</button></div><p>Mostrar reloj tras inactividad</p><div class="timeout"></div><div><span>Teclado en pantalla</span><button class="kbd"></button></div><div><button class="now">Ver reloj</button></div>'
  document.body.append(box)
  if(account?.until){
   const row=document.createElement('div'),text=document.createElement('span'),renew=document.createElement('button')
@@ -38,7 +38,6 @@ function settings(){
  keyboard.onclick=()=>{prefs.keyboard=!prefs.keyboard;remember();paint()}
  box.querySelector('button').onclick=()=>box.close()
  box.querySelector('.now').onclick=()=>{box.close();ambient()}
- box.querySelector('.project').onclick=()=>location.assign('kanban.html')
  box.onclose=()=>{resetIdle();box.remove()}
  paint();box.showModal()
 }

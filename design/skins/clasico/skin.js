@@ -6,6 +6,7 @@
  const digits=text=>'<svg viewBox="0 0 '+text.length*28+' 44" aria-hidden="true">'+[...text].map((c,i)=>'<g transform="translate('+i*28+')">'+(c===':'?'<path class="on" d="M9 12h6v6H9zM9 27h6v6H9z"/>':bars.map((d,n)=>'<path'+(lit[c]?.[n]==='1'?' class="on"':'')+' d="'+d+'"/>').join(''))+'</g>').join('')+'</svg>'
  skins.clasico={
   label:'Clásico',
+  swatch:['#50506c','#00e436'],
   queue:true,
   html:`
 <header><button class="theme">Clásico ▾</button><span class="grip"></span><button class="find-music" data-icon="search">Buscar</button><button class="gear" data-icon="house"></button><button id="device"></button></header>

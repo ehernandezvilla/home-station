@@ -4,9 +4,9 @@ body.pulso{display:grid;grid-template-columns:540px 260px;--gutter:24px;--key:96
 .pulso>main header,.pulso>main footer,.pulso>aside>div,.pulso #timeline{display:flex;align-items:center}
 .pulso>main button,.pulso>aside button{height:100%;min-width:var(--tap);padding:0;background:none;font:var(--label)}
 .pulso>main button:active,.pulso>aside button:active{opacity:.65}
-.pulso>main header{padding-left:14px;border-bottom:2px solid}
-.pulso>main .theme{margin-right:auto;font:21px Arial}
-.pulso .theme b{font-size:28px;letter-spacing:-1px;vertical-align:middle}
+.pulso>main header{border-bottom:2px solid}
+.pulso>main .theme{margin-right:auto;padding:0 16px;background:var(--accent);color:var(--active);font:21px Arial}
+.pulso .theme b{font-size:27px;letter-spacing:-1px;vertical-align:middle}
 .pulso>main .find-music{padding:0 14px;color:var(--accent);font-size:18px}
 .pulso #device{display:block;flex:1;max-width:130px;font-size:16px}
 .pulso>main #like{font:40px Arial}

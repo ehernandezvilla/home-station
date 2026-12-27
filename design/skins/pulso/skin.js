@@ -1,5 +1,6 @@
 skins.pulso={
  label:'Pulso',
+ swatch:['#223afa','#e0ff36'],
  ownPlay:true,
  html:`
 <main>

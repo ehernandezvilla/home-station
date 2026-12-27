@@ -4,8 +4,8 @@ body.aurora{padding:0 24px;--gap:16px}
 .aurora>header{height:76px}
 .aurora>header button,.aurora>footer button,.aurora .meta button,.aurora>main nav button{display:flex;align-items:center;justify-content:center;gap:10px;height:var(--tap);min-width:var(--tap);background:var(--panel);font:600 18px var(--font);border-radius:var(--radius)}
 .aurora>header button:active,.aurora>footer button:active,.aurora>main button:active{transform:scale(.96)}
-.aurora>header .theme{background:none;padding:0 6px 0 0;font-size:21px;font-weight:700}
-.aurora .theme i{width:20px;height:24px;background:var(--accent);clip-path:polygon(0 30%,20% 30%,20% 70%,0 70%,0 30%,40% 30%,40% 0,60% 0,60% 100%,40% 100%,40% 30%,80% 30%,80% 16%,100% 16%,100% 84%,80% 84%,80% 30%)}
+.aurora>header .theme{height:68px;padding:0 20px;background:var(--accent);color:var(--active);font-size:22px;font-weight:700}
+.aurora .theme i{width:20px;height:24px;background:currentColor;clip-path:polygon(0 30%,20% 30%,20% 70%,0 70%,0 30%,40% 30%,40% 0,60% 0,60% 100%,40% 100%,40% 30%,80% 30%,80% 16%,100% 16%,100% 84%,80% 84%,80% 30%)}
 .aurora .find-music{padding:0 14px}
 .aurora #device{display:block;max-width:200px;margin-left:auto;padding:0 20px}
 .aurora .clock{font-variant-numeric:tabular-nums;font-weight:600}

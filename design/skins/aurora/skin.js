@@ -1,5 +1,6 @@
 skins.aurora={
  label:'Aurora',
+ swatch:['#0c1416','#94f9c3'],
  html:`
 <header><button class="theme"><i></i>Aurora ▾</button><button class="find-music">Buscar</button><button class="gear" data-icon="house"></button><button id="device"></button><time class="clock"></time></header>
 <main>

@@ -1,6 +1,6 @@
 ﻿# Home Station
 
-Control táctil de Spotify Premium para una Raspberry Pi. Abrir `index.html` muestra una demo sin audio ni credenciales. Hay tres diseños: Pulso, Aurora y Clásico. El botón con el nombre del diseño, arriba a la izquierda, pasa al siguiente y el navegador lo recuerda. Los tokens y la guía para agregar otro diseño están en [design/README.md](design/README.md).
+Control táctil de Spotify Premium para una Raspberry Pi. Abrir `index.html` muestra una demo sin audio ni credenciales. Hay tres diseños: Pulso, Aurora y Clásico. El botón con el nombre del diseño, arriba a la izquierda, abre la lista para elegir otro y el navegador lo recuerda. Los tokens y la guía para agregar otro diseño están en [design/README.md](design/README.md).
 
 ## Primera versión
 
@@ -40,7 +40,7 @@ El progreso se actualiza localmente cada segundo y el estado se consulta cada se
 
 ## Seguimiento y uso táctil
 
-Abrir [el tablero interno](kanban.html) directamente o desde Ajustes. Los hitos están en tablero.js y la vista comprueba cambios cada 15 segundos. Los estados se actualizan al trabajar en el proyecto.
+El [tablero interno](kanban.html) se abre directamente en el PC. No se instala en la Pi ni aparece en el panel. Los hitos están en tablero.js y la vista comprueba cambios cada 15 segundos. Los estados se actualizan al trabajar en el proyecto.
 
 En Inicio, tocar Ajustes para configurar el teclado y el reloj tras 1, 5 o 15 minutos de inactividad. El modo Nunca está seleccionado de forma inicial. El reloj se cierra con un toque y no apaga la retroiluminación. El teclado se ofrece en la búsqueda y el filtro de la biblioteca del reproductor conectado. La autorización externa de Spotify usa su propia interfaz.
 
@@ -70,7 +70,7 @@ Respaldar ~/home-station, extraer el paquete encima con el mismo comando tar y r
 Desde Git Bash, en la raíz del proyecto. Solo incluye archivos seguidos por git:
 
 ```bash
-git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html kanban.html tablero.js README.md 'panel/*.js' 'panel/*.css' 'design/*' panel/spotify.html \
+git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html README.md 'panel/*.js' 'panel/*.css' 'design/*' panel/spotify.html \
   | tar --owner=0 --group=0 -czf home-station-pi.tar.gz -T -
 ```
 
