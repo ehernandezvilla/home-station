@@ -5,11 +5,11 @@
  const bars=['M4 2h16l-3 4H7z','M2 4l4 4v11l-4 2z','M22 4l-4 4v11l4 2z','M5 22l2-2h10l2 2-2 2H7z','M2 23l4 2v11l-4 4z','M22 23l-4 2v11l4 4z','M4 42h16l-3-4H7z']
  const digits=text=>'<svg viewBox="0 0 '+text.length*28+' 44" aria-hidden="true">'+[...text].map((c,i)=>'<g transform="translate('+i*28+')">'+(c===':'?'<path class="on" d="M9 12h6v6H9zM9 27h6v6H9z"/>':bars.map((d,n)=>'<path'+(lit[c]?.[n]==='1'?' class="on"':'')+' d="'+d+'"/>').join(''))+'</g>').join('')+'</svg>'
  skins.clasico={
-  label:'Clásico',
+  label:'Winamp',
   swatch:['#50506c','#00e436'],
   queue:true,
   html:`
-<header><button class="theme">Clásico ▾</button><span class="grip"></span><button class="find-music" data-icon="search">Buscar</button><button class="gear" data-icon="house"></button><button id="device"></button></header>
+<header><button class="theme">Winamp ▾</button><span class="grip"></span><button class="find-music" data-icon="search">Buscar</button><button class="gear" data-icon="house"></button><button id="device"></button></header>
 <main>
 <section class="lcd"><div class="counter"><span id="pos" hidden></span><div class="digits"></div><div class="spectrum" aria-hidden="true"></div></div><div class="info"><div class="tag"><span class="brand" role="img" aria-label="Spotify"></span><span id="status"></span></div><h1 id="title"></h1><p id="artist"></p><span id="end"></span></div></section>
 <input id="seek" type="range">

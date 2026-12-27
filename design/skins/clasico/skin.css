@@ -1,4 +1,4 @@
-/* Clásico: metal biselado, visor verde y lista de reproducción. */
+/* Winamp: metal biselado, visor verde y lista de reproducción. */
 body.clasico{display:grid;grid-template:64px 1fr/minmax(0,1fr) 268px;gap:8px;padding:8px;background:linear-gradient(135deg,#34344c,#1c1c2a)}
 .clasico>header{grid-column:1/3;display:flex;align-items:center;gap:8px}
 .clasico>header button,.clasico>main button,.clasico>aside button{display:flex;align-items:center;justify-content:center;gap:8px;height:var(--tap);min-width:var(--tap);padding:0 12px;background:linear-gradient(#50506c,#33334a);box-shadow:var(--bevel);font:bold 17px var(--font);color:var(--ink)}

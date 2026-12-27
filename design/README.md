@@ -10,7 +10,7 @@ Pantalla de 800 × 480 con táctil resistivo. Un diseño cambia el reproductor y
 | `assets/` | Paisaje y logos oficiales de Spotify |
 | `skins/<nombre>/` | Un diseño: `tokens.css`, `skin.css` y `skin.js` |
 
-Diseños incluidos: **Pulso** (bloques planos), **Aurora** (oscuro y redondeado) y **Clásico** (homenaje a los reproductores de escritorio de los 90, con dibujo propio).
+Diseños incluidos: **Pulso** (bloques planos), **Aurora** (oscuro y redondeado) y **Winamp** (carpeta `clasico`, homenaje a los reproductores de escritorio de los 90, con dibujo propio).
 
 ## Tokens
 
