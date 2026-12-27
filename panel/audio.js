@@ -31,6 +31,16 @@ async function watchSpeaker(){
   askSpeaker(()=>command('play'),'Se desconectó el parlante y la música quedó en pausa.')
  }finally{watching=false}
 }
+// Cierra Spotify en la Pi: suelta el audio y la memoria. Se prepara de nuevo al reproducir.
+async function releaseStation(){
+ const player=stationPlayer
+ if(!player)return
+ const here=stationDevice&&state.device?.id===stationDevice
+ stationPlayer=null;stationDevice=null
+ try{await Promise.race([player.pause(),pause(1500)])}catch{}
+ player.disconnect()
+ if(here&&source!=='local'){state={...state,is_playing:false};display()}
+}
 // Runs the pending action here when Spotify has no active output.
 function startHere(run){
  q('dialog').close()

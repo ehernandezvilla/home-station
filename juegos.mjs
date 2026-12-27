@@ -31,7 +31,7 @@ export function gameCover(file,dir=root){
 export function inputs(text){
  const all=text.split('\n\n').map(b=>({name:/^N: Name="(.*)"$/m.exec(b)?.[1],handlers:/^H: Handlers=(.*)$/m.exec(b)?.[1]||''}))
  return {
-  pads:[...new Set(all.filter(d=>/\bjs\d+\b/.test(d.handlers)).map(d=>d.name))],
+  pads:[...new Set(all.filter(d=>/\bjs\d+\b/.test(d.handlers)).map(d=>d.name.trim()))],
   touch:/\bevent\d+\b/.exec(all.find(d=>/touch ?screen/i.test(d.name||''))?.handlers||'')?.[0]||null
  }
 }

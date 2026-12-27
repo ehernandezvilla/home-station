@@ -28,7 +28,7 @@ Los fondos, .env y .env.session se conservan. Respaldar ~/home-station, extraer 
 Desde Git Bash, en la raíz del proyecto. Solo incluye archivos seguidos por git:
 
 ```bash
-git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html README.md 'panel/*.js' 'panel/*.css' 'design/*' fondos/README.md LICENSE 'docs/*' panel/spotify.html \
+git ls-files '*.sh' '*.mjs' ':!test-*' qr.cjs QR-LICENSE.txt package.json index.html README.md 'panel/*.js' 'panel/*.css' 'design/*' fondos/README.md LICENSE 'docs/*' panel/spotify.html panel/jugando.html \
   | tar --owner=0 --group=0 -czf home-station-pi.tar.gz -T -
 ```
 
@@ -129,7 +129,7 @@ Los archivos .sfc, .smc o .zip van en `~/Juegos`. Otra carpeta se define con STA
 
 Para vincular un mando, ponerlo en modo emparejamiento y usar Juegos → Mandos → Buscar mando. Después se reconecta al encenderlo. Un mando USB no necesita vinculación.
 
-Para salir, pulsar Select + Start en el mando (Vista + Menú en uno de Xbox) o mantener el dedo 2 segundos en la pantalla. La partida se guarda al salir y continúa ahí la próxima vez. Al abrir un juego se pausa la música que suene en la Pi. Con un parlante Bluetooth el sonido puede llegar con retraso; con cable no ocurre.
+Para salir, pulsar Select + Start en el mando (Vista + Menú en uno de Xbox) o mantener el dedo 2 segundos en la pantalla. La partida se guarda al salir y continúa ahí la próxima vez. Al entrar a Juegos se detiene la música y se cierra Spotify en la Pi; mientras se juega, el panel queda reducido a una página mínima. Al volver a reproducir, Spotify tarda unos segundos en prepararse. Con un parlante Bluetooth el sonido puede llegar con retraso; con cable no ocurre.
 
 ## Audio en la Pi y Bluetooth
 

@@ -6,6 +6,8 @@ async function gamesApi(action='',value='',method='GET'){
  return r.json()
 }
 function gamesMenu(){
+ // El juego usa la misma salida de audio: se cierra lo que suene en la Pi.
+ const quiet=Promise.allSettled([releaseStation(),music('pause',{},'POST')])
  const box=document.createElement('div'),parents=[...document.body.children]
  box.className='library local games'
  box.setAttribute('role','dialog')
@@ -71,16 +73,15 @@ function gamesMenu(){
  async function start(g){
   const token=reset(g.name)
   grid.textContent='Abriendo…'
-  // El juego usa la misma salida de audio.
-  stationPlayer?.pause?.()
-  music('pause',{},'POST').catch(()=>{})
   try{
+   await quiet
    await gamesApi('start',g.file,'POST')
    if(token===version)playing(g.file)
   }catch(e){if(token===version){notice(e.message);home()}}
  }
  // Queda detrás del juego y vuelve a la lista cuando se cierra.
  async function playing(file){
+  if(live)return location.replace(source==='local'?'/jugando?local':'/jugando')
   const token=reset('Jugando')
   grid.textContent='Para salir: Select + Start en el mando (Vista + Menú en Xbox), o mantén el dedo 2 segundos en la pantalla. La partida se guarda sola.'
   button(foot,'Salir del juego',async e=>{e.currentTarget.disabled=true;await gamesApi('stop','','POST').catch(e=>notice(e.message))},'lib-main')
@@ -88,8 +89,6 @@ function gamesMenu(){
    await pause(1500)
    const data=await gamesApi().catch(()=>null)
    if(token!==version||!data||data.playing===file)continue
-   if(data.problem)notice(data.problem)
-   sync()
    return home()
   }
  }
@@ -112,4 +111,10 @@ function gamesMenu(){
  box.onkeydown=e=>{if(e.key==='Escape')close()}
  box.tabIndex=-1;box.focus()
  home()
+}
+// Al cerrar un juego, la página mínima vuelve aquí.
+function backFromGame(){
+ history.replaceState(null,'','/')
+ showHome();gamesMenu()
+ gamesApi().then(data=>{if(data.problem)notice(data.problem)}).catch(()=>{})
 }

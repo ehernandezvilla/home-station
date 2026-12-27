@@ -47,3 +47,4 @@ function skinMenu(){
 }
 mount()
 startLive()
+if(params.has('juegos'))backFromGame()
